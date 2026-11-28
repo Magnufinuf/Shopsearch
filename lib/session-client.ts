@@ -12,6 +12,7 @@ export type SessionInfo = {
   subscribed: boolean;
   free: boolean;
   freeUntil: string | null;
+  freeForever?: boolean;
 };
 
 export async function fetchSession(): Promise<SessionInfo> {

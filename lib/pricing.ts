@@ -23,3 +23,28 @@ export function getFreePeriod(now: Date = new Date()): FreePeriod {
   freeUntil.setMonth(freeUntil.getMonth() + FREE_MONTHS);
   return { free: now < freeUntil, freeUntil: freeUntil.toISOString() };
 }
+
+// «Gratis for alltid»: de 5 første butikkene som kobler seg til fra og med 28. november 2026
+// betaler aldri provisjon eller abonnement (løftet vi ga de første merkene).
+export const FOUNDING_SINCE = "2026-11-28T00:00:00+01:00";
+export const FOUNDING_SLOTS = 5;
+
+// Domenene til butikkene som er gratis for alltid (kun server).
+export async function foundingStores(): Promise<Set<string>> {
+  const { supabase } = await import("./supabase");
+  const { data, error } = await supabase
+    .from("stores")
+    .select("store_domain, created_at")
+    .gte("created_at", new Date(FOUNDING_SINCE).toISOString())
+    .order("created_at", { ascending: true })
+    .limit(FOUNDING_SLOTS);
+  if (error) {
+    console.error("Kunne ikke hente gratis-for-alltid-butikker:", error.message);
+    return new Set();
+  }
+  return new Set((data || []).map((s) => s.store_domain as string));
+}
+
+export async function isFoundingStore(domain: string): Promise<boolean> {
+  return (await foundingStores()).has(domain);
+}
