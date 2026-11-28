@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { getFreePeriod } from "@/lib/pricing";
+import { foundingStores, getFreePeriod } from "@/lib/pricing";
 import { isShopifyDomain } from "@/lib/woocommerce";
 import { COMMISSION_RATE, monthStart, salesForStore, totalInNok } from "@/lib/scavenger-sales";
 import { escapeHtml, sendEmail } from "@/lib/email";
@@ -13,10 +13,11 @@ async function sendReminders(freeUntil: Date): Promise<{ daysLeft: number; sent:
   const daysLeft = Math.ceil((freeUntil.getTime() - Date.now()) / 86_400_000);
   if (!REMINDER_DAYS.includes(daysLeft)) return { daysLeft, sent: 0 };
   const { data: stores } = await supabase.from("stores").select("*");
+  const forever = await foundingStores();
   const date = freeUntil.toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Oslo" });
   let sent = 0;
   for (const s of stores || []) {
-    if (!s.contact_email) continue;
+    if (!s.contact_email || forever.has(s.store_domain)) continue;
     const name = escapeHtml(s.display_name || s.store_domain);
     const ok = await sendEmail(
       s.contact_email,
@@ -90,10 +91,15 @@ export async function GET(request: NextRequest) {
   const { data: stores, error } = await supabase.from("stores").select("*");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  const forever = await foundingStores();
   const report: { store: string; result: string }[] = [];
   for (const store of stores || []) {
     const domain: string = store.store_domain;
     try {
+      if (forever.has(domain)) {
+        report.push({ store: domain, result: "gratis for alltid (en av de 5 første)" });
+        continue;
+      }
       if (isShopifyDomain(domain)) {
         report.push({ store: domain, result: "Shopify (faktureres av Shopify)" });
         continue;

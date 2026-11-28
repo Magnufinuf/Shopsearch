@@ -2,7 +2,7 @@ import { allApps } from "@/lib/shopify-apps";
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { getSessionShop } from "@/lib/session";
-import { getFreePeriod } from "@/lib/pricing";
+import { getFreePeriod, isFoundingStore } from "@/lib/pricing";
 
 // Hvem er logget inn, og hvilken plan har de?
 export async function GET() {
@@ -39,5 +39,7 @@ export async function GET() {
     contactEmailSupported: "contact_email" in data,
     shopifyEnabled,
     ...freePeriod,
+    // De 5 første butikkene fra 28.11.2026 er gratis for alltid.
+    ...((await isFoundingStore(shop)) ? { free: true, freeUntil: null, freeForever: true } : {}),
   });
 }

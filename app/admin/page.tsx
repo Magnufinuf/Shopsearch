@@ -43,7 +43,7 @@ function AdminContent() {
   const [message, setMessage] = useState("");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
-  const [freePeriod, setFreePeriod] = useState<{ free: boolean; freeUntil: string | null } | null>(null);
+  const [freePeriod, setFreePeriod] = useState<{ free: boolean; freeUntil: string | null; forever?: boolean } | null>(null);
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -76,7 +76,7 @@ function AdminContent() {
   async function checkSubscription() {
     const data = await fetchSession();
     setSubscribed(!!data.subscribed);
-    setFreePeriod({ free: !!data.free, freeUntil: data.freeUntil ?? null });
+    setFreePeriod({ free: !!data.free, freeUntil: data.freeUntil ?? null, forever: !!data.freeForever });
   }
 
   async function loadProducts() {
@@ -136,7 +136,9 @@ function AdminContent() {
   }
 
   const isFree = freePeriod?.free === true;
-  const freeLabel = freePeriod?.freeUntil
+  const freeLabel = freePeriod?.forever
+    ? "Gratis for alltid"
+    : freePeriod?.freeUntil
     ? `Gratis til ${new Date(freePeriod.freeUntil).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })}`
     : "Gratis i lanseringsperioden";
 
@@ -227,7 +229,9 @@ function AdminContent() {
           {isFree && (
             <Panel title="Abonnement">
               <p style={{ opacity: 0.75, fontSize: 14, lineHeight: 1.5 }}>
-                {freePeriod?.freeUntil
+                {freePeriod?.forever
+                  ? "Dere er en av de 5 første butikkene på Scavenger, så dere er gratis for alltid. Ingen provisjon og ikke noe abonnement, aldri."
+                  : freePeriod?.freeUntil
                   ? `${freeLabel}. Ingen provisjon og ikke noe abonnement i denne perioden.`
                   : "Scavenger er gratis for alle butikker foreløpig."}
               </p>
