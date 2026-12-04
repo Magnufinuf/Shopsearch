@@ -1,18 +1,17 @@
 // Kiste-logoen i gull, i solid 3D, som snurrer 360° hele tiden (innloggingssidene).
-// - forsiden og baksiden er logoen farget gull (detaljene beholdes)
+// - forsiden og baksiden er kista fylt med gull (public/logo-gold.png), ikke hul
 // - tykkelsen er lag av kistens form i mørkere gull stablet bakover
 // - sideveggene er smale plan på tvers, hver med sin stripe av kistens form,
 //   så kisten er solid også når den står rett på siden
-const DEPTH_LAYERS = 14;
+const DEPTH_LAYERS = 24;
 const SIDE_SLICES = 36;
 
-const GOLD_FILTER = "sepia(1) saturate(2.6) hue-rotate(2deg) brightness(1.08) contrast(1.05)";
 const SIDE_GRADIENT = "linear-gradient(180deg, #e9bf45 0%, #b8860b 55%, #7a5508 100%)";
 
 function maskStyle(size: string, position: string): React.CSSProperties {
   return {
-    WebkitMaskImage: "url(/logo.png)",
-    maskImage: "url(/logo.png)",
+    WebkitMaskImage: "url(/logo-gold.png)",
+    maskImage: "url(/logo-gold.png)",
     WebkitMaskRepeat: "no-repeat",
     maskRepeat: "no-repeat",
     WebkitMaskSize: size,
@@ -63,7 +62,7 @@ export default function Logo3D({ size = 80 }: { size?: number }) {
         {[false, true].map((back) => (
           <img
             key={back ? "back" : "front"}
-            src="/logo.png"
+            src="/logo-gold.png"
             alt=""
             draggable={false}
             style={{
@@ -72,7 +71,6 @@ export default function Logo3D({ size = 80 }: { size?: number }) {
               width: "100%",
               height: "100%",
               objectFit: "contain",
-              filter: GOLD_FILTER,
               transform: `${back ? "rotateY(180deg) " : ""}translateZ(${depth / 2}px)`,
             }}
           />
