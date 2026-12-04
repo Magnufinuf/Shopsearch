@@ -1,75 +1,85 @@
-// Logoen som en solid gullmynt i 3D som snurrer 360° hele tiden (innloggingssidene).
-// Mynten har to forsider med kisten preget i gull og en kant av mange smale biter rundt,
-// så den ser solid ut fra alle vinkler.
-const SEGMENTS = 48;
+// Kiste-logoen i gull, i solid 3D, som snurrer 360° hele tiden (innloggingssidene).
+// - forsiden og baksiden er logoen farget gull (detaljene beholdes)
+// - tykkelsen er lag av kistens form i mørkere gull stablet bakover
+// - sideveggene er smale plan på tvers, hver med sin stripe av kistens form,
+//   så kisten er solid også når den står rett på siden
+const DEPTH_LAYERS = 14;
+const SIDE_SLICES = 36;
 
-function Face({ size, back }: { size: number; back?: boolean }) {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        borderRadius: "50%",
-        transform: `${back ? "rotateY(180deg) " : ""}translateZ(var(--half))`,
-        background: "radial-gradient(circle at 35% 30%, #fff7c8 0%, #f6cf5a 32%, #d9a62a 62%, #9c6f12 100%)",
-        boxShadow: `inset 0 0 0 ${Math.round(size * 0.05)}px #c99520, inset 0 0 0 ${Math.round(size * 0.07)}px #f3d57a`,
-        backfaceVisibility: "hidden",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: "16%",
-          background: "linear-gradient(140deg, #8a5c08 0%, #b8860b 45%, #6e4806 100%)",
-          WebkitMaskImage: "url(/logo.png)",
-          maskImage: "url(/logo.png)",
-          WebkitMaskSize: "contain",
-          maskSize: "contain",
-          WebkitMaskRepeat: "no-repeat",
-          maskRepeat: "no-repeat",
-          WebkitMaskPosition: "center",
-          maskPosition: "center",
-          filter: "drop-shadow(0 1px 0 rgba(255,240,180,0.8))",
-        }}
-      />
-    </div>
-  );
+const GOLD_FILTER = "sepia(1) saturate(2.6) hue-rotate(2deg) brightness(1.08) contrast(1.05)";
+const SIDE_GRADIENT = "linear-gradient(180deg, #e9bf45 0%, #b8860b 55%, #7a5508 100%)";
+
+function maskStyle(size: string, position: string): React.CSSProperties {
+  return {
+    WebkitMaskImage: "url(/logo.png)",
+    maskImage: "url(/logo.png)",
+    WebkitMaskRepeat: "no-repeat",
+    maskRepeat: "no-repeat",
+    WebkitMaskSize: size,
+    maskSize: size,
+    WebkitMaskPosition: position,
+    maskPosition: position,
+  };
 }
 
 export default function Logo3D({ size = 80 }: { size?: number }) {
-  const thickness = Math.round(size * 0.16);
-  const radius = size / 2;
-  const segWidth = (Math.PI * size) / SEGMENTS + 0.6;
+  const depth = Math.round(size * 0.32);
+  const slice = size / SIDE_SLICES;
+  const stretch = depth / slice; // hvor mye en stripe av logoen strekkes for å dekke tykkelsen
+
   return (
     <div className="logo3d-scene" style={{ width: size, height: size, margin: "0 auto 16px", perspective: size * 8 }} aria-hidden>
-      <div
-        className="logo3d-spin"
-        style={{ width: "100%", height: "100%", position: "relative", transformStyle: "preserve-3d", ["--half" as string]: `${thickness / 2}px` }}
-      >
-        {Array.from({ length: SEGMENTS }, (_, i) => {
-          const angle = (i * 360) / SEGMENTS;
-          const light = 0.7 + 0.3 * Math.cos((angle * Math.PI) / 180);
+      <div className="logo3d-spin" style={{ width: "100%", height: "100%", position: "relative", transformStyle: "preserve-3d" }}>
+        {/* Tykkelsen: kistens form i mørkere gull */}
+        {Array.from({ length: DEPTH_LAYERS }, (_, i) => {
+          const z = depth / 2 - ((i + 1) * depth) / (DEPTH_LAYERS + 1);
           return (
             <div
-              key={i}
-              style={{
-                position: "absolute",
-                left: radius - segWidth / 2,
-                top: radius - thickness / 2,
-                width: segWidth,
-                height: thickness,
-                background: "linear-gradient(90deg, #a87a16, #f2c94c 50%, #a87a16)",
-                filter: `brightness(${light})`,
-                transform: `rotateZ(${angle}deg) translateY(${radius - 0.5}px) rotateX(90deg)`,
-              }}
+              key={`d${i}`}
+              style={{ position: "absolute", inset: 0, background: SIDE_GRADIENT, filter: "brightness(0.8)", transform: `translateZ(${z}px)`, ...maskStyle("contain", "center") }}
             />
           );
         })}
-        <Face size={size} />
-        <Face size={size} back />
+
+        {/* Sideveggene: én stripe av kistens form per plan, strukket over tykkelsen */}
+        {Array.from({ length: SIDE_SLICES }, (_, i) => (
+          <div
+            key={`s${i}`}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: i * slice + slice / 2 - depth / 2,
+              width: depth,
+              height: size,
+              background: SIDE_GRADIENT,
+              filter: "brightness(0.9)",
+              transform: "rotateY(90deg)",
+              ...maskStyle(`${size * stretch}px ${size}px`, `${-i * slice * stretch}px 0px`),
+            }}
+          />
+        ))}
+
+        {/* Forside og bakside: logoen i gull */}
+        {[false, true].map((back) => (
+          <img
+            key={back ? "back" : "front"}
+            src="/logo.png"
+            alt=""
+            draggable={false}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              filter: GOLD_FILTER,
+              transform: `${back ? "rotateY(180deg) " : ""}translateZ(${depth / 2}px)`,
+            }}
+          />
+        ))}
       </div>
       <style>{`
-        .logo3d-spin { animation: logo3d-rotate 5s linear infinite; }
+        .logo3d-spin { animation: logo3d-rotate 6s linear infinite; }
         @keyframes logo3d-rotate { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
         @media (prefers-reduced-motion: reduce) { .logo3d-spin { animation: none; } }
       `}</style>
