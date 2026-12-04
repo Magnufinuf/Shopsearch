@@ -5,7 +5,6 @@ import Link from "next/link";
 import { fetchUser } from "@/lib/user-client";
 import { useT } from "@/lib/i18n";
 import UsernameForm from "../components/UsernameForm";
-import Logo3D from "../components/Logo3D";
 
 const input: React.CSSProperties = {
   width: "100%",
@@ -111,7 +110,7 @@ export default function LoggInn() {
     <main style={{ minHeight: "var(--page-h)", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 16px" }}>
       <div style={{ width: "100%", maxWidth: 380 }}>
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <Logo3D />
+          <img src="/logo.png" alt="" style={{ width: 48, height: 48, objectFit: "contain", margin: "0 auto 12px", display: "block" }} />
           <h1 style={{ fontSize: 28, fontWeight: 600, margin: "0 0 6px" }}>{step === "username" ? t("Nesten ferdig!") : t("Logg inn")}</h1>
           {step !== "username" && <p style={{ margin: 0, opacity: 0.65, fontSize: 15 }}>{t("Lagre annonser og finn dem igjen senere")}</p>}
         </div>
