@@ -223,7 +223,7 @@ async function loadManualProducts(storeNames: Map<string, string | null>) {
 }
 
 async function loadAllProducts() {
-  const { data: stores, error } = await supabase.from("stores").select("*");
+  const { data: stores, error } = await supabase.from("stores").select("*").or("hidden.is.null,hidden.eq.false");
   const list = (stores || []) as Store[];
   const [results, manual] = await Promise.all([
     Promise.all(list.map(fetchProductsForStore)),
@@ -241,7 +241,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v6"],
+  ["all-products-v7"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 
