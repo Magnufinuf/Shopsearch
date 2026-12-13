@@ -184,6 +184,8 @@ export async function POST(request: NextRequest) {
     } else {
       console.error("AI-outfit feilet:", error);
     }
-    return NextResponse.json({ error: "AI-outfit feilet." }, { status: 502 });
+    // Feilkoden (ingen hemmeligheter) gjør det mulig å se hva som er galt uten Vercel-loggen.
+    const reason = error instanceof Anthropic.APIError ? `api_${error.status ?? "connection"}` : "internal";
+    return NextResponse.json({ error: "AI-outfit feilet.", reason }, { status: 502 });
   }
 }
