@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
 import { STYLES } from "@/lib/styles";
@@ -379,41 +379,75 @@ export default function Home() {
 }
 
 // Forsiden før man har søkt: rader med produkter så det er noe å se på med en gang.
+// Hvert produkt vises bare én gang på hele forsiden, og «Utforsk alt» viser resten i tilfeldig rekkefølge.
+const EXPLORE_PAGE = 24;
+
+function shuffled<T>(list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[] | null; currencyInfo: CurrencyInfo | null; onSearch: (q: string) => void }) {
   const t = useT();
   const router = useRouter();
+  const [exploreCount, setExploreCount] = useState(EXPLORE_PAGE);
+  // Ny tilfeldig rekkefølge hver gang produktene lastes, ikke ved hver oppdatering av siden.
+  const mixed = useMemo(() => (catalog ? shuffled(catalog) : []), [catalog]);
   if (catalog === null) return <p style={{ opacity: 0.5 }}>{t("Laster produkter...")}</p>;
   if (catalog.length === 0) return null;
-  // Lignende produkter som det du har trykket på og lagret (lagret i nettleseren).
-  const forYou = recommend(catalog, 12);
 
   const priceOf = (p: Product) => convertPrice(p.price, p.currency, currencyInfo, p.localPrices);
-  const newest = [...catalog].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 12);
-  const cheap = catalog.filter((p) => priceOf(p) <= 500).slice(0, 12);
-  // Stiler med minst to produkter, de største først.
-  const styleRows = STYLES.map((s) => ({ style: s, products: catalog.filter((p) => (p.styles || []).includes(s.slug)) }))
+  const used = new Set<string>();
+  // Tar opptil n produkter som ikke er vist lenger opp, og merker dem som vist.
+  const take = (list: Product[], n = 12) => {
+    const picked = list.filter((p) => !used.has(p.id)).slice(0, n);
+    picked.forEach((p) => used.add(p.id));
+    return picked;
+  };
+
+  // Lignende produkter som det du har trykket på og lagret (lagret i nettleseren).
+  const forYou = take(recommend(catalog, 24));
+  const newest = take([...catalog].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
+  const cheap = take(mixed.filter((p) => priceOf(p) <= 500));
+  // Stiler med minst to nye produkter, de største først.
+  const styleRows = STYLES.map((s) => ({ style: s, all: mixed.filter((p) => (p.styles || []).includes(s.slug)) }))
+    .sort((a, b) => b.all.length - a.all.length)
+    .map((r) => ({ style: r.style, products: r.all.filter((p) => !used.has(p.id)).length >= 2 ? take(r.all) : [] }))
     .filter((r) => r.products.length >= 2)
-    .sort((a, b) => b.products.length - a.products.length)
     .slice(0, 3);
+  const rest = mixed.filter((p) => !used.has(p.id));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32, width: "100%", marginTop: 8 }}>
       {forYou.length >= 2 && <ProductRow title={t("For deg")} products={forYou} currencyInfo={currencyInfo} onMore={() => router.push("/for-deg")} />}
-      <ProductRow title={t("Nytt nå")} products={newest} currencyInfo={currencyInfo} />
-      {cheap.length >= 2 && cheap.length < catalog.length && (
-        <ProductRow title={t("Under 500 kr")} products={cheap} currencyInfo={currencyInfo} onMore={() => onSearch("under 500")} />
-      )}
+      {newest.length >= 2 && <ProductRow title={t("Nytt nå")} products={newest} currencyInfo={currencyInfo} />}
+      {cheap.length >= 2 && <ProductRow title={t("Under 500 kr")} products={cheap} currencyInfo={currencyInfo} onMore={() => onSearch("under 500")} />}
       {styleRows.map((r) => (
-        <ProductRow key={r.style.slug} title={t(r.style.label)} products={r.products.slice(0, 12)} currencyInfo={currencyInfo} onMore={() => onSearch(r.style.label)} />
+        <ProductRow key={r.style.slug} title={t(r.style.label)} products={r.products} currencyInfo={currencyInfo} onMore={() => onSearch(r.style.label)} />
       ))}
-      <section style={{ width: "100%", textAlign: "left" }}>
-        <h2 style={{ fontSize: 20, fontWeight: 600, margin: "0 0 10px" }}>{t("Utforsk alt")}</h2>
-        <div className="grid w-full grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
-          {catalog.slice(0, 24).map((p) => (
-            <ProductCard key={p.id} p={p} currencyInfo={currencyInfo} source="forside" />
-          ))}
-        </div>
-      </section>
+      {rest.length > 0 && (
+        <section style={{ width: "100%", textAlign: "left" }}>
+          <h2 style={{ fontSize: 20, fontWeight: 600, margin: "0 0 10px" }}>{t("Utforsk alt")}</h2>
+          <div className="grid w-full grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
+            {rest.slice(0, exploreCount).map((p) => (
+              <ProductCard key={p.id} p={p} currencyInfo={currencyInfo} source="forside" />
+            ))}
+          </div>
+          {rest.length > exploreCount && (
+            <button
+              type="button"
+              onClick={() => setExploreCount((n) => n + EXPLORE_PAGE)}
+              style={{ display: "block", margin: "20px auto 0", padding: "10px 22px", borderRadius: 999, border: "1px solid var(--border)", background: "none", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
+            >
+              {t("Vis flere")}
+            </button>
+          )}
+        </section>
+      )}
     </div>
   );
 }
