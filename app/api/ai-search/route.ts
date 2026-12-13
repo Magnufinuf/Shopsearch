@@ -9,6 +9,7 @@ import { isSupportedLang, languageName } from "@/lib/i18n/languages";
 // AI-søk: Claude gjør om det folk skriver («noe varmt til vinteren under 1000») til filtre.
 // Selve søket i produktene skjer som før, i nettleseren.
 // Krever ANTHROPIC_API_KEY i Vercel. Uten den svarer ruten 503, og siden bruker det vanlige søket.
+// Lag nøkkelen uten utløpsdato i Claude Console; en utløpt nøkkel gir 401 (reason "api_401").
 
 const MODEL = process.env.AI_SEARCH_MODEL || "claude-opus-5-5";
 const MAX_QUERY = 200;
