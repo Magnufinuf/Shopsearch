@@ -46,7 +46,7 @@ function AdminContent() {
   const [freePeriod, setFreePeriod] = useState<{ free: boolean; freeUntil: string | null; forever?: boolean } | null>(null);
   const [approved, setApproved] = useState(true);
   const searchParams = useSearchParams();
-  const [boost, setBoost] = useState<{ supported: boolean; active: boolean; until: string | null; canceling: boolean } | null>(null);
+  const [boost, setBoost] = useState<{ supported: boolean; active: boolean; until: string | null; canceling: boolean; free?: boolean } | null>(null);
   const [boostBusy, setBoostBusy] = useState(false);
   const [boostError, setBoostError] = useState("");
 
@@ -277,11 +277,13 @@ function AdminContent() {
               {boost.active ? (
                 <>
                   <p style={{ opacity: 0.75, marginBottom: 14, fontSize: 14, lineHeight: 1.5 }}>
-                    {boost.canceling
+                    {boost.free
+                      ? "Boost er inkludert gratis i avtalen deres. Produktene deres vises først i søk, kategorier og på forsiden."
+                      : boost.canceling
                       ? `Boost er avbestilt og slutter ${new Date(boost.until!).toLocaleDateString("nb-NO")}.`
                       : `Boost er aktiv. Produktene deres vises først i søk, kategorier og på forsiden. Fornyes ${new Date(boost.until!).toLocaleDateString("nb-NO")}.`}
                   </p>
-                  {!boost.canceling && (
+                  {!boost.canceling && !boost.free && (
                     <button
                       onClick={() => confirm("Avbestille Boost? Den varer ut perioden dere har betalt for.") && boostAction("cancel")}
                       disabled={boostBusy}
