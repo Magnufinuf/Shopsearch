@@ -29,12 +29,14 @@ type Product = {
   createdAt?: string;
   storeDomain?: string;
   shopifyProductId?: string;
+  boosted?: boolean;
 };
 
 type SortKey = "relevans" | "pris-lav" | "pris-hoy" | "nyeste";
 
 function sortProducts(products: Product[], sort: SortKey, info: CurrencyInfo | null): Product[] {
-  if (sort === "relevans") return products;
+  // Scavenger Boost: fremhevede butikker først (rekkefølgen ellers beholdes).
+  if (sort === "relevans") return [...products].sort((a, b) => Number(!!b.boosted) - Number(!!a.boosted));
   const priceOf = (p: Product) => convertPrice(p.price, p.currency, info, p.localPrices);
   const sorted = [...products];
   if (sort === "pris-lav") sorted.sort((a, b) => priceOf(a) - priceOf(b));
@@ -409,6 +411,8 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
     return picked;
   };
 
+  // Scavenger Boost: butikker som betaler for det, vises først (merket «Fremhevet»).
+  const featured = take(mixed.filter((p) => p.boosted));
   // Lignende produkter som det du har trykket på og lagret (lagret i nettleseren).
   const forYou = take(recommend(catalog, 24));
   const newest = take([...catalog].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
@@ -423,6 +427,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32, width: "100%", marginTop: 8 }}>
+      {featured.length >= 1 && <ProductRow title={t("Fremhevet")} products={featured} currencyInfo={currencyInfo} />}
       {forYou.length >= 2 && <ProductRow title={t("For deg")} products={forYou} currencyInfo={currencyInfo} onMore={() => router.push("/for-deg")} />}
       {newest.length >= 2 && <ProductRow title={t("Nytt nå")} products={newest} currencyInfo={currencyInfo} />}
       {cheap.length >= 2 && <ProductRow title={t("Under 500 kr")} products={cheap} currencyInfo={currencyInfo} onMore={() => onSearch("under 500")} />}

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
+import { syncAllBoosts } from "@/lib/boost";
 import { foundingStores, getFreePeriod } from "@/lib/pricing";
 import { isShopifyDomain } from "@/lib/woocommerce";
 import { COMMISSION_RATE, monthStart, salesForStore, totalInNok } from "@/lib/scavenger-sales";
@@ -73,6 +75,9 @@ export async function GET(request: NextRequest) {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Ikke tilgang" }, { status: 401 });
   }
+  // Boost gjelder også i gratisperioden, så den sjekkes hver dag uansett.
+  const boosts = await syncAllBoosts();
+  if (boosts) revalidateTag("products", { expire: 0 });
   const period = getFreePeriod();
   if (period.free) {
     // Uten LAUNCH_DATE er gratisperioden på ubestemt tid: ingen påminnelser.

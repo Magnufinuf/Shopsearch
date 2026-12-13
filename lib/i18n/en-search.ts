@@ -22,6 +22,7 @@ export const EN_SEARCH: Record<string, string> = {
   "Under 500 kr": "Under NOK 500",
   "Utforsk alt": "Explore everything",
   "Vis flere": "Show more",
+  "Fremhevet": "Featured",
 
   // Kategorisiden
   "Alle priser": "All prices",
