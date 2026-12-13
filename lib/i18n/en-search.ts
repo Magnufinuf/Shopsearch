@@ -47,6 +47,8 @@ export const EN_SEARCH: Record<string, string> = {
   "Undertøy": "Underwear",
   "Tilbehør": "Accessories",
   "Hjem & interiør": "Home & decor",
+  "Gaming": "Gaming",
+  "Elektronikk": "Electronics",
 
   // Stiler (lib/styles.ts)
   "Old money": "Old money",

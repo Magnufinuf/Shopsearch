@@ -20,7 +20,9 @@ export type SmartQuery = {
 
 // Produkttyper. label = flertall som vises i oppsummeringen.
 // words = ord vi leter etter i produktene. also = flere ord (andre språk) som betyr det samme i søket.
-const TYPES: { label: string; words: string[]; also?: string[]; exclude?: string[] }[] = [
+// triggers = ordene i søket som gir typen (standard: words + also). Merkenavn som «xbox» står ikke der,
+// så «xbox» finner bare Xbox, mens «gaming» finner alt.
+const TYPES: { label: string; words: string[]; also?: string[]; triggers?: string[]; exclude?: string[] }[] = [
   // Hettegensere før gensere, så «hoodie» gir bare hoodies, mens «genser» også tar med hoodies.
   {
     label: "hettegensere",
@@ -80,8 +82,65 @@ const TYPES: { label: string; words: string[]; also?: string[]; exclude?: string
   { label: "undertøy", words: ["undertøy", "boxer", "truse", "underwear", "bh"], also: ["underkläder", "undertøj", "unterwäsche", "ropa interior", "sous-vêtements", "boxershorts"] },
   {
     label: "smykker",
-    words: ["smykke", "kjede", "halskjede", "armbånd", "øredobber", "jewelry", "necklace", "bracelet"],
-    also: ["smycke", "smykker", "schmuck", "kette", "joyas", "collar", "bijoux", "collier", "gioielli", "jewellery", "ring", "earrings"],
+    words: ["smykke", "kjede", "halskjede", "armbånd", "øredobber", "jewelry", "jewellery", "necklace", "bracelet", "earring", "ring", "pendant", "choker", "locket", "ear cuff", "anheng"],
+    also: ["smycke", "smykker", "schmuck", "kette", "joyas", "collar", "bijoux", "collier", "gioielli", "earrings", "rings", "øredobb"],
+  },
+  // Gaming og elektronikk: «gaming» skal også finne Xbox, PlayStation og kontrollere selv om ordet ikke står i navnet.
+  {
+    label: "gaming",
+    triggers: ["gaming", "gamer", "gamere", "spill", "videospill", "tv-spill", "games", "game", "video games", "spel", "spiele", "juegos", "jeux", "giochi"],
+    words: ["gaming", "gamer", "playstation", "ps4", "ps5", "xbox", "nintendo", "dualsense", "controller", "console", "video games", "gamepad", "joystick"],
+    also: ["spill", "spillkonsoll", "konsoll", "konsoller", "kontroller", "kontrollere", "games", "game", "videospill", "tv-spill", "gamere", "spel", "spiele", "juegos", "jeux", "giochi"],
+  },
+  {
+    label: "spillkonsoller",
+    triggers: ["console", "konsoll", "konsoller", "spillkonsoll", "spillkonsoller", "consoles", "konsole", "consola"],
+    words: ["playstation", "ps4", "ps5", "xbox", "nintendo", "console"],
+    also: ["konsoll", "konsoller", "spillkonsoll", "spillkonsoller", "consoles", "konsole", "consola", "playstation 5", "ps"],
+  },
+  {
+    label: "kontrollere",
+    triggers: ["controller", "controllers", "kontroller", "kontrollere", "håndkontroll", "handkontroll", "gamepad", "joystick", "mando"],
+    words: ["controller", "dualsense", "gamepad", "joystick"],
+    also: ["kontroller", "kontrollere", "håndkontroll", "controllers", "handkontroll", "mando"],
+  },
+  {
+    label: "pc-er",
+    triggers: ["pc", "pcer", "laptop", "laptops", "computer", "datamaskin", "datamaskiner", "data", "bærbar", "notebook", "desktop", "dator", "ordenador", "ordinateur"],
+    words: ["laptop", "macbook", "chromebook", "pc", "personal_computer", "desktop", "computer", "datamaskin"],
+    also: ["data", "datamaskiner", "bærbar", "notebook", "laptops", "pcer", "dator", "ordenador", "ordinateur"],
+  },
+  {
+    label: "mobiler og nettbrett",
+    triggers: ["mobil", "mobiler", "mobiltelefon", "telefon", "phone", "phones", "smartphone", "nettbrett", "tablet", "tablets", "handy", "móvil"],
+    words: ["iphone", "smartphone", "cell phone", "mobiltelefon", "ipad", "tablet", "nettbrett"],
+    also: ["mobil", "mobiler", "telefon", "phone", "phones", "handy", "móvil", "portable", "tablets"],
+  },
+  {
+    label: "hodetelefoner",
+    triggers: ["headphones", "headphone", "hodetelefoner", "headset", "earbuds", "øreplugger", "ørepropper", "hörlurar", "kopfhörer", "auriculares", "casque"],
+    words: ["headphones", "hodetelefoner", "headset", "earbuds", "airpods", "øreplugger"],
+    also: ["headphone", "hörlurar", "kopfhörer", "auriculares", "casque", "ørepropper"],
+  },
+  {
+    label: "høyttalere",
+    words: ["speaker", "høyttaler", "soundbar", "record player", "turntable"],
+    also: ["høyttalere", "speakers", "högtalare", "lautsprecher", "altavoz", "platespiller"],
+  },
+  {
+    label: "elektronikk",
+    triggers: ["elektronikk", "electronics", "elektronisk", "tech", "teknologi", "gadgets", "gadget", "elektronik", "elektronica", "électronique"],
+    words: [
+      "laptop", "macbook", "chromebook", "iphone", "ipad", "tablet", "smartphone", "airpods", "headphones", "earbuds", "speaker",
+      "camera", "camcorder", "printer", "powerbank", "power bank", "charger", "walkie talkie", "smartwatch", "drone", "turntable",
+      "record player", "playstation", "xbox", "nintendo", "controller", "console", "pc", "computer",
+    ],
+    also: ["electronics", "elektronisk", "tech", "teknologi", "gadgets", "gadget", "elektronik", "elektronica", "électronique"],
+  },
+  {
+    label: "parfyme",
+    words: ["parfyme", "perfume", "fragrance", "eau de", "e.d.p", "edp", "cologne"],
+    also: ["parfym", "parfum", "duft", "perfumes", "parfymer"],
   },
   { label: "skjerf", words: ["skjerf", "scarf"], also: ["halsduk", "tørklæde", "schal", "bufanda", "écharpe", "sciarpa"] },
   { label: "hansker", words: ["hansker", "votter", "gloves"], also: ["handskar", "vanter", "handschuhe", "guantes", "gants", "guanti"] },
@@ -127,6 +186,16 @@ const CONCEPTS: { triggers: string[]; label: string; words: string[]; style?: st
     words: ["regnjakke", "skalljakke", "shell", "gore-tex", "anorak", "vindjakke"],
   },
 ];
+
+// Merker der produktene ofte bare nevner modellen («DualSense», «PS5») og ikke merket.
+const BRAND_ALIASES: Record<string, string[]> = {
+  playstation: ["playstation", "ps5", "ps4", "ps3", "dualsense", "dualshock"],
+  ps: ["playstation", "ps5", "ps4", "ps3", "dualsense", "dualshock"],
+  ps5: ["ps5", "playstation 5"],
+  ps4: ["ps4", "playstation 4"],
+  xbox: ["xbox"],
+  nintendo: ["nintendo", "switch"],
+};
 
 const COLORS: { label: string; words: string[]; also?: string[] }[] = [
   { label: "svart", words: ["svart", "svarte", "sort", "sorte", "black"], also: ["svarta", "schwarz", "negro", "negra", "noir", "noire", "nero"] },
@@ -209,12 +278,16 @@ function exactIn(word: string, list: string[]): boolean {
 
 // Tåler skrivefeil («hodie» -> «hoodie»): finner typen med ordet som ligner mest.
 // Brukes bare når ingen type passet eksakt.
+function triggerWords(t: (typeof TYPES)[number]): string[] {
+  return t.triggers ?? [...t.words, ...(t.also || [])];
+}
+
 function closestType(word: string): (typeof TYPES)[number] | undefined {
   if (word.length < 4) return undefined;
   const maxDist = word.length >= 7 ? 2 : 1;
   let best: { type: (typeof TYPES)[number]; dist: number } | undefined;
   for (const type of TYPES) {
-    for (const w of [...type.words, ...(type.also || [])]) {
+    for (const w of triggerWords(type)) {
       if (w.length < 4) continue;
       const dist = Math.min(...stems(word).map((f) => editDistance(f, w)));
       if (dist <= maxDist && (!best || dist < best.dist)) best = { type, dist };
@@ -313,7 +386,7 @@ export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery
   // Produkttyper på flere ord («bucket hat», «sudadera con capucha»)
   const usedTypes = new Set<string>();
   for (const type of TYPES) {
-    for (const phrase of [...type.words, ...(type.also || [])].filter((w) => w.includes(" "))) {
+    for (const phrase of triggerWords(type).filter((w) => w.includes(" "))) {
       if (q.includes(` ${phrase} `)) {
         q = q.replace(` ${phrase} `, " ");
         if (!usedTypes.has(type.label)) {
@@ -349,12 +422,19 @@ export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery
       }
       continue;
     }
-    const type = TYPES.find((t) => exactIn(word, [...t.words, ...(t.also || [])])) ?? closestType(word);
+    // Ord som finnes i produktene («iphone») rettes ikke til en type («phone»).
+    const inProducts = vocab.length > 0 && stems(word).some((f) => vocab.includes(f));
+    const type = TYPES.find((t) => exactIn(word, triggerWords(t))) ?? (inProducts ? undefined : closestType(word));
     if (type) {
       if (!usedTypes.has(type.label)) {
         usedTypes.add(type.label);
         result.groups.push({ label: type.label, words: type.words, soft: false, exclude: type.exclude });
       }
+      continue;
+    }
+    const alias = BRAND_ALIASES[word];
+    if (alias) {
+      result.groups.push({ label: word, words: alias, soft: false });
       continue;
     }
     // Ukjent ord (merke, motiv, «porsche» …): må finnes i produktet.

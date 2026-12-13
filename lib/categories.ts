@@ -18,7 +18,10 @@ export type Product = {
 export type CategoryDef = {
   slug: string;
   label: string;
-  keywords: string[];
+  keywords: string[]; // treffer hvor som helst i teksten
+  words?: string[]; // må stå som hele ord («ring» skal ikke treffe «earring» eller «spring»)
+  checkFirst?: boolean; // sjekkes før klærne, så f.eks. «PS5 med bag» havner i Gaming
+  fashion?: false; // ikke klær/mote (brukes ikke i AI-outfit)
 };
 
 export const CATEGORIES: CategoryDef[] = [
@@ -27,10 +30,44 @@ export const CATEGORIES: CategoryDef[] = [
   { slug: "topper", label: "Topper", keywords: ["t-skjorte", "tskjorte", "t-shirt", "tshirt", "shirt", "singlet", "longsleeve", "long sleeve", "topp"] },
   { slug: "underdeler", label: "Underdeler", keywords: ["bukse", "bukser", "shorts", "jogger", "joggebukse", "pants"] },
   { slug: "undertoy", label: "Undertøy", keywords: ["undertøy", "boxer", "truse", "bh", "underwear"] },
-  { slug: "tilbehor", label: "Tilbehør", keywords: ["caps", "cap", "lue", "hansker", "veske", "bag", "belte", "smykke", "accessory"] },
+  {
+    slug: "tilbehor",
+    label: "Tilbehør",
+    keywords: [
+      "caps", "cap", "lue", "hansker", "veske", "bag", "belte", "smykke", "accessory",
+      "necklace", "bracelet", "earring", "pendant", "choker", "jewelry", "jewellery", "locket", "ear cuff",
+      "halskjede", "armbånd", "øredobb", "anheng", "snapback", "beanie", "klokke", "wallet", "lommebok", "pouch",
+    ],
+    words: ["ring", "rings", "hat", "hats", "watch"],
+  },
+  {
+    slug: "gaming",
+    label: "Gaming",
+    keywords: [],
+    words: [
+      "playstation", "ps4", "ps5", "xbox", "nintendo", "dualsense", "controller", "controllers", "console", "consoles",
+      "konsoll", "spillkonsoll", "video games", "gaming pc", "gaming mouse", "gaming headset", "gaming keyboard", "gamepad",
+    ],
+    checkFirst: true,
+    fashion: false,
+  },
+  {
+    slug: "elektronikk",
+    label: "Elektronikk",
+    keywords: [],
+    words: [
+      "laptop", "laptops", "macbook", "chromebook", "personal_computer", "iphone", "ipad", "tablet", "tablets", "smartphone",
+      "cell phones", "mobiltelefon", "airpods", "headphones", "hodetelefoner", "earbuds", "speaker", "høyttaler", "turntable",
+      "turntables", "record player", "camcorder", "ip camera", "printer", "powerbank", "power bank", "charger", "lader",
+      "wireless charger", "walkie talkie", "smartwatch", "drone", "router",
+    ],
+    checkFirst: true,
+    fashion: false,
+  },
   {
     slug: "interior",
     label: "Hjem & interiør",
+    fashion: false,
     keywords: [
       "poster", "plakat", "canvas", "wall art", "maleri", "bilderamme", "pute", "pillow", "teppe", "blanket", "pledd",
       "kopp", "krus", "mug", "lampe", "lamp", "lys", "candle", "vase", "møbel", "stol", "chair", "bord", "table",
@@ -51,12 +88,13 @@ export function categorizeProduct(p: Product): string {
   const interior = CATEGORIES.find((c) => c.slug === "interior");
   const titleAndType = `${p.title} ${p.category}`.toLowerCase();
   if (interior && interior.keywords.some((k) => containsWord(titleAndType, k))) return "interior";
-  for (const cat of CATEGORIES) {
-    if (cat.keywords.some((k) => text.includes(k.toLowerCase()))) {
-      return cat.slug;
-    }
-  }
-  return "annet";
+  const matches = (cat: CategoryDef) =>
+    cat.keywords.some((k) => text.includes(k.toLowerCase())) || (cat.words || []).some((w) => containsWord(text, w));
+  // Gaming/elektronikk ser bare på tittel og produkttype (tagger er ofte rotete).
+  const first = CATEGORIES.find((c) => c.checkFirst && (c.words || []).some((w) => containsWord(titleAndType, w)));
+  if (first) return first.slug;
+  const cat = CATEGORIES.find((c) => !c.checkFirst && matches(c));
+  return cat ? cat.slug : "annet";
 }
 
 export type Gender = "herre" | "dame" | "unisex";
@@ -70,6 +108,11 @@ export function detectGender(p: Product): Gender {
     return "herre";
   }
   return "unisex";
+}
+
+// Kategorier som ikke er klær/mote (holdes utenfor AI-outfit).
+export function isFashionCategory(slug: string): boolean {
+  return CATEGORIES.find((c) => c.slug === slug)?.fashion !== false;
 }
 
 export function getCategoryBySlug(slug: string): CategoryDef | undefined {
