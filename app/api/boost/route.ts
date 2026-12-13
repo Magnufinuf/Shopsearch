@@ -28,7 +28,8 @@ export async function GET() {
       // Statusen vises uansett; avbestilling kan prøves igjen.
     }
   }
-  return NextResponse.json({ supported: true, active: isBoostActive(boost.boosted_until), until: boost.boosted_until, canceling });
+  // Uten Stripe-abonnement er Boost gitt gratis (f.eks. som del av en avtale).
+  return NextResponse.json({ supported: true, active: isBoostActive(boost.boosted_until), until: boost.boosted_until, canceling, free: !boost.boost_subscription_id });
 }
 
 export async function POST(request: Request) {
