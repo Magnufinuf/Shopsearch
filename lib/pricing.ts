@@ -24,7 +24,7 @@ export function getFreePeriod(now: Date = new Date()): FreePeriod {
   return { free: now < freeUntil, freeUntil: freeUntil.toISOString() };
 }
 
-// «Gratis for alltid»: de 5 første butikkene som kobler seg til fra og med 28. november 2026
+// «Gratis for alltid»: de 5 første godkjente butikkene som kobler seg til fra og med 28. november 2026
 // betaler aldri provisjon eller abonnement (løftet vi ga de første merkene).
 export const FOUNDING_SINCE = "2026-11-28T00:00:00+01:00";
 export const FOUNDING_SLOTS = 5;
@@ -36,6 +36,9 @@ export async function foundingStores(): Promise<Set<string>> {
     .from("stores")
     .select("store_domain, created_at")
     .gte("created_at", new Date(FOUNDING_SINCE).toISOString())
+    // Bare godkjente butikker som vises, tar en plass (en skjult/avvist butikk tar ingen).
+    .eq("approved", true)
+    .or("hidden.is.null,hidden.eq.false")
     .order("created_at", { ascending: true })
     .limit(FOUNDING_SLOTS);
   if (error) {
