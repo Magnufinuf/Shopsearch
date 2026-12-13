@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { getAllProducts } from "@/lib/products";
-import { categorizeProduct, detectGender, type Product } from "@/lib/categories";
+import { categorizeProduct, detectGender, isFashionCategory, type Product } from "@/lib/categories";
 import { isSupportedLang, languageName } from "@/lib/i18n/languages";
 
 // AI-outfit: Claude setter sammen hele antrekk (topp, bukse, sko osv.) av produkter fra ulike butikker.
@@ -75,7 +75,7 @@ function catalogLine(p: Product): string {
 
 // Maks ~500 produkter til Claude. Er det flere, velges de som passer best med ordene i ønsket.
 function pickCatalog(products: Product[], prompt: string): Product[] {
-  const usable = products.filter((p) => categorizeProduct(p) !== "interior");
+  const usable = products.filter((p) => isFashionCategory(categorizeProduct(p)));
   if (usable.length <= MAX_CATALOG) return usable;
   const words = prompt
     .toLowerCase()
