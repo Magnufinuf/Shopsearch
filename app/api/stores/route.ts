@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { normalizeDomain, setSessionCookie } from "@/lib/session";
 import { revalidateTag } from "next/cache";
+import { notifyIfPending } from "@/lib/store-review";
 
 export async function POST(req: Request) {
   try {
@@ -23,8 +24,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    // Ny butikk: hent produktlista på nytt, så produktene dukker opp med en gang.
+    // Ny butikk: hent produktlista på nytt, så produktene dukker opp når butikken er godkjent.
     revalidateTag("products", { expire: 0 });
+    await notifyIfPending(domain);
 
     // Logg butikken inn med en gang, så de slipper å gjøre det selv.
     const response = NextResponse.json({ success: true });

@@ -1,3 +1,4 @@
+import { notifyIfPending } from "@/lib/store-review";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  // Har butikken nettopp valgt navn, får Magnus beskjed om at den venter på godkjenning.
+  await notifyIfPending(shop);
 
   return NextResponse.json({ success: true });
 }

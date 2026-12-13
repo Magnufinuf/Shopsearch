@@ -1,3 +1,4 @@
+import { notifyIfPending } from "@/lib/store-review";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
   );
   if (error) return NextResponse.json({ error: "Noe gikk galt, prøv igjen." }, { status: 500 });
   revalidateTag("products", { expire: 0 });
+  await notifyIfPending(domain);
 
   const response = NextResponse.json({ success: true, next: existing?.display_name ? "/admin" : "/bedrift-navn?neste=/registrer/suksess" });
   setSessionCookie(response, domain);

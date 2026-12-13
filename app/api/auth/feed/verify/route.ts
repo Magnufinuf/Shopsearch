@@ -1,3 +1,4 @@
+import { notifyIfPending } from "@/lib/store-review";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
@@ -39,6 +40,7 @@ export async function POST(request: NextRequest) {
   if (error && /contact_email/.test(error.message)) ({ error } = await supabase.from("stores").upsert(row, { onConflict: "store_domain" }));
   if (error) return NextResponse.json({ error: "Noe gikk galt, prøv igjen." }, { status: 500 });
   revalidateTag("products", { expire: 0 });
+  await notifyIfPending(pending.domain);
   attempts.delete(pending.codeHash);
 
   const response = NextResponse.json({ success: true, next: existing?.display_name ? "/admin" : "/bedrift-navn?neste=/registrer/suksess" });

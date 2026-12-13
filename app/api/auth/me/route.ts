@@ -31,6 +31,8 @@ export async function GET() {
     platform: shop.endsWith(".myshopify.com") ? "shopify" : String(data.client_id || "").startsWith("wix:") ? "wix" : /^(feed|site):/.test(String(data.client_id || "")) ? "feed" : "woocommerce",
     displayName: data.display_name || null,
     subscribed: !!data.subscribed,
+    // false = venter på godkjenning (supabase/godkjenning.sql). Mangler kolonnen, regnes butikken som godkjent.
+    approved: data.approved !== false,
     logoUrl: data.logo_url || null,
     // false før logo-kolonnen finnes; da kreves ikke logo.
     logoSupported: "logo_url" in data,
