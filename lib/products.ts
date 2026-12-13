@@ -225,6 +225,9 @@ async function loadManualProducts(storeNames: Map<string, string | null>) {
     }));
 }
 
+// Butikker Scavenger anbefaler (merket «Anbefalt» i hjørnet av produktbildet). Del av avtaler.
+const RECOMMENDED_STORES = ["wf8ihq-tx.myshopify.com"]; // Skarvet
+
 async function loadAllProducts() {
   const { data: stores, error } = await supabase.from("stores").select("*").or("hidden.is.null,hidden.eq.false");
   // Nye butikker vises først når de er godkjent (supabase/godkjenning.sql). Før kolonnen finnes vises alle.
@@ -235,7 +238,9 @@ async function loadAllProducts() {
   ]);
   // Scavenger Boost: produktene merkes, så søk og forside kan vise dem først (med «Fremhevet»).
   const boosted = new Set(list.filter((s) => isBoostActive(s.boosted_until)).map((s) => s.store_domain));
-  const products = [...results.flatMap((r) => r.products), ...manual].map((p) => (p.storeDomain && boosted.has(p.storeDomain) ? { ...p, boosted: true } : p));
+  const products = [...results.flatMap((r) => r.products), ...manual].map((p) =>
+    !p.storeDomain ? p : { ...p, ...(boosted.has(p.storeDomain) && { boosted: true }), ...(RECOMMENDED_STORES.includes(p.storeDomain) && { recommended: true }) }
+  );
   return { products, failed: !!error || results.some((r) => r.failed) };
 }
 
@@ -248,7 +253,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v9"],
+  ["all-products-v10"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 
