@@ -1,3 +1,4 @@
+import { notifyIfPending } from "@/lib/store-review";
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { supabase } from "@/lib/supabase";
@@ -95,6 +96,7 @@ async function handleCallback(req: NextRequest) {
     return errorPage("save", shop);
   }
   revalidateTag("products", { expire: 0 });
+  await notifyIfPending(shop);
 
   // Be Shopify si fra når appen avinstalleres eller produktene endres (håndteres i /api/webhooks/shopify).
   await registerWebhooks(shop, accessToken);

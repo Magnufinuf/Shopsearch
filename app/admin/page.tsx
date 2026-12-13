@@ -44,6 +44,7 @@ function AdminContent() {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [freePeriod, setFreePeriod] = useState<{ free: boolean; freeUntil: string | null; forever?: boolean } | null>(null);
+  const [approved, setApproved] = useState(true);
   const searchParams = useSearchParams();
   const [boost, setBoost] = useState<{ supported: boolean; active: boolean; until: string | null; canceling: boolean } | null>(null);
   const [boostBusy, setBoostBusy] = useState(false);
@@ -115,6 +116,7 @@ function AdminContent() {
     const data = await fetchSession();
     setSubscribed(!!data.subscribed);
     setFreePeriod({ free: !!data.free, freeUntil: data.freeUntil ?? null, forever: !!data.freeForever });
+    setApproved(data.approved !== false);
   }
 
   async function loadProducts() {
@@ -211,6 +213,12 @@ function AdminContent() {
           </span>
         )}
       </div>
+
+      {!approved && (
+        <div style={{ border: "1px solid var(--primary)", borderRadius: 14, padding: "14px 18px", marginBottom: 20, fontSize: 14, lineHeight: 1.5 }}>
+          <strong>Venter på godkjenning.</strong> Vi sjekker alle nye butikker før de vises på Scavenger, vanligvis innen ett døgn. Dere får en e-post når produktene er ute.
+        </div>
+      )}
 
       {/* Nøkkeltall */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginBottom: 24 }}>

@@ -10,6 +10,7 @@ export type SessionInfo = {
   contactEmailSupported?: boolean;
   shopifyEnabled: boolean;
   subscribed: boolean;
+  approved?: boolean;
   free: boolean;
   freeUntil: string | null;
   freeForever?: boolean;
