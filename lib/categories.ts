@@ -14,6 +14,7 @@ export type Product = {
   storeDomain?: string;
   shopifyProductId?: string;
   boosted?: boolean; // Scavenger Boost: vises først, merket «Fremhevet»
+  recommended?: boolean; // «Anbefalt»-merke i hjørnet (utvalgte butikker)
 };
 
 export type CategoryDef = {

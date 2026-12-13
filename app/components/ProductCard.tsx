@@ -20,9 +20,21 @@ export type CardProduct = {
   shopifyProductId?: string;
   createdAt?: string;
   boosted?: boolean;
+  recommended?: boolean;
 };
 
 const NEW_DAYS = 14;
+
+const BADGE: React.CSSProperties = {
+  padding: "3px 8px",
+  borderRadius: 999,
+  backgroundColor: "var(--background)",
+  color: "var(--foreground)",
+  fontSize: 11,
+  fontWeight: 700,
+  letterSpacing: 0.3,
+  whiteSpace: "nowrap",
+};
 
 function isNew(createdAt?: string): boolean {
   if (!createdAt) return false;
@@ -75,11 +87,12 @@ export default function ProductCard({
     >
       <div style={{ position: "relative", aspectRatio: "4 / 5", borderRadius: 14, overflow: "hidden", backgroundColor: "var(--border)", marginBottom: 6 }}>
         {p.image && <img className="sc-product-img" src={p.image} alt={p.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-        {isNew(p.createdAt) && (
-          <span style={{ position: "absolute", top: 8, left: 8, padding: "3px 8px", borderRadius: 999, backgroundColor: "var(--background)", color: "var(--foreground)", fontSize: 11, fontWeight: 700, letterSpacing: 0.3 }}>
-            {t("NY")}
-          </span>
-        )}
+        <div style={{ position: "absolute", top: 8, left: 8, right: 48, display: "flex", flexWrap: "wrap", gap: 4 }}>
+          {p.recommended && (
+            <span style={{ ...BADGE, backgroundColor: "var(--primary)", color: "white" }}>★ {t("Anbefalt")}</span>
+          )}
+          {isNew(p.createdAt) && <span style={BADGE}>{t("NY")}</span>}
+        </div>
       </div>
       <p style={{ margin: 0, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {/* Betalt plassering (Scavenger Boost) må merkes, jf. markedsføringsloven. */}
