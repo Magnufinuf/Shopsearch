@@ -13,6 +13,7 @@ export type Product = {
   styles?: string[];
   storeDomain?: string;
   shopifyProductId?: string;
+  boosted?: boolean; // Scavenger Boost: vises først, merket «Fremhevet»
 };
 
 export type CategoryDef = {

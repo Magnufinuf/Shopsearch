@@ -53,7 +53,8 @@ export default function KategoriPage() {
       .then((res) => res.json())
       .then((data) => {
         const products: Product[] = data.products || [];
-        const inCategory = products.filter((p) => categorizeProduct(p) === slug);
+        // Scavenger Boost: fremhevede butikker først.
+        const inCategory = products.filter((p) => categorizeProduct(p) === slug).sort((a, b) => Number(!!b.boosted) - Number(!!a.boosted));
         setAllProducts(inCategory);
         setEveryProduct(products);
         setResults(inCategory);

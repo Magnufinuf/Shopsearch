@@ -45,6 +45,9 @@ function AdminContent() {
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [freePeriod, setFreePeriod] = useState<{ free: boolean; freeUntil: string | null; forever?: boolean } | null>(null);
   const searchParams = useSearchParams();
+  const [boost, setBoost] = useState<{ supported: boolean; active: boolean; until: string | null; canceling: boolean } | null>(null);
+  const [boostBusy, setBoostBusy] = useState(false);
+  const [boostError, setBoostError] = useState("");
 
   useEffect(() => {
     fetchSession().then((s) => {
@@ -72,6 +75,41 @@ function AdminContent() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [domain]);
+
+  // Scavenger Boost: status, og bekreftelse når man kommer tilbake fra Stripe.
+  useEffect(() => {
+    if (!domain) return;
+    const boostSession = searchParams.get("boost_session");
+    const load = () => fetch("/api/boost").then((r) => r.json()).then(setBoost).catch(() => setBoost(null));
+    if (boostSession) {
+      boostAction("confirm", { sessionId: boostSession }).then(load);
+    } else {
+      load();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [domain]);
+
+  async function boostAction(action: "start" | "confirm" | "cancel", extra: Record<string, string> = {}) {
+    setBoostBusy(true);
+    setBoostError("");
+    try {
+      const res = await fetch("/api/boost", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
+      const data = await res.json();
+      if (!res.ok) {
+        setBoostError(data.error || "Noe gikk galt.");
+        return;
+      }
+      if (action === "start" && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      if (action === "cancel") setBoost((b) => (b ? { ...b, canceling: true } : b));
+    } catch {
+      setBoostError("Noe gikk galt. Prøv igjen.");
+    } finally {
+      setBoostBusy(false);
+    }
+  }
 
   async function checkSubscription() {
     const data = await fetchSession();
@@ -225,6 +263,43 @@ function AdminContent() {
               </Link>
             </div>
           </Panel>
+
+          {boost?.supported && (
+            <Panel title="Scavenger Boost">
+              {boost.active ? (
+                <>
+                  <p style={{ opacity: 0.75, marginBottom: 14, fontSize: 14, lineHeight: 1.5 }}>
+                    {boost.canceling
+                      ? `Boost er avbestilt og slutter ${new Date(boost.until!).toLocaleDateString("nb-NO")}.`
+                      : `Boost er aktiv. Produktene deres vises først i søk, kategorier og på forsiden. Fornyes ${new Date(boost.until!).toLocaleDateString("nb-NO")}.`}
+                  </p>
+                  {!boost.canceling && (
+                    <button
+                      onClick={() => confirm("Avbestille Boost? Den varer ut perioden dere har betalt for.") && boostAction("cancel")}
+                      disabled={boostBusy}
+                      style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
+                    >
+                      Avbestill Boost
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p style={{ opacity: 0.75, marginBottom: 14, fontSize: 14, lineHeight: 1.5 }}>
+                    Få produktene deres øverst i søk, kategorier og på forsiden for 149 kr/mnd. De merkes «Fremhevet». Ingen bindingstid.
+                  </p>
+                  <button
+                    onClick={() => boostAction("start")}
+                    disabled={boostBusy}
+                    style={{ padding: "10px 20px", borderRadius: 10, backgroundColor: "var(--primary)", color: "white", border: "none", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
+                  >
+                    {boostBusy ? "Laster..." : "Start Boost – 149 kr/mnd"}
+                  </button>
+                </>
+              )}
+              {boostError && <p style={{ color: "#e05252", fontSize: 13, marginTop: 10 }}>{boostError}</p>}
+            </Panel>
+          )}
 
           {isFree && (
             <Panel title="Abonnement">

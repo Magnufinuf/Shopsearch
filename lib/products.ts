@@ -6,6 +6,7 @@ import { ShopifyError, shopifyGraphQL } from "@/lib/shopify";
 import { fetchWooProducts, isShopifyDomain } from "@/lib/woocommerce";
 import { fetchWixProducts, isWixStore } from "@/lib/wix";
 import { fetchFeedProducts, isFeedStore } from "@/lib/feed";
+import { isBoostActive } from "@/lib/boost";
 import { fetchSiteProducts, isSiteStore } from "@/lib/site-products";
 import { ensureWebhooks } from "@/lib/shopify-webhooks";
 import { getStoreToken } from "@/lib/shopify-token";
@@ -17,6 +18,7 @@ type Store = {
   display_name: string | null;
   refresh_token?: string | null;
   token_expires_at?: string | null;
+  boosted_until?: string | null;
 };
 
 type ProductNode = {
@@ -229,7 +231,10 @@ async function loadAllProducts() {
     Promise.all(list.map(fetchProductsForStore)),
     loadManualProducts(new Map(list.map((s) => [s.store_domain, s.display_name]))),
   ]);
-  return { products: [...results.flatMap((r) => r.products), ...manual], failed: !!error || results.some((r) => r.failed) };
+  // Scavenger Boost: produktene merkes, så søk og forside kan vise dem først (med «Fremhevet»).
+  const boosted = new Set(list.filter((s) => isBoostActive(s.boosted_until)).map((s) => s.store_domain));
+  const products = [...results.flatMap((r) => r.products), ...manual].map((p) => (p.storeDomain && boosted.has(p.storeDomain) ? { ...p, boosted: true } : p));
+  return { products, failed: !!error || results.some((r) => r.failed) };
 }
 
 // Alle produkter fra alle butikker, mellomlagret så søket går raskt.
@@ -241,7 +246,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v7"],
+  ["all-products-v8"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 

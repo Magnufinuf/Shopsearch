@@ -19,6 +19,7 @@ export type CardProduct = {
   storeDomain?: string;
   shopifyProductId?: string;
   createdAt?: string;
+  boosted?: boolean;
 };
 
 const NEW_DAYS = 14;
@@ -80,7 +81,11 @@ export default function ProductCard({
           </span>
         )}
       </div>
-      <p style={{ margin: 0, fontSize: 11, fontWeight: 600, opacity: 0.55, textTransform: "uppercase", letterSpacing: 0.6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.vendor}</p>
+      <p style={{ margin: 0, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {/* Betalt plassering (Scavenger Boost) må merkes, jf. markedsføringsloven. */}
+        {p.boosted && <span style={{ color: "var(--primary)" }}>{t("Fremhevet")} · </span>}
+        <span style={{ opacity: 0.55 }}>{p.vendor}</span>
+      </p>
       <p style={{ margin: 0, fontSize: 14, fontWeight: 500, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
         {p.title}
       </p>
