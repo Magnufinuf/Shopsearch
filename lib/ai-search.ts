@@ -59,8 +59,12 @@ export async function shrinkImage(file: File, maxSize = 1024): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
+// Bindestrek og mellomrom regnes som det samme («full-zip» = «full zip»).
+const norm = (s: string) => s.toLowerCase().replace(/[-_]+/g, " ").replace(/\s+/g, " ");
+
 function hasAny(text: string, words: string[]): boolean {
-  return words.some((w) => text.includes(w.toLowerCase()));
+  const t = norm(text);
+  return words.some((w) => w.trim() && t.includes(norm(w).trim()));
 }
 
 // Finner produktene som passer AI-filtrene. price = prisen i besøkerens valuta.
@@ -68,7 +72,11 @@ function hasAny(text: string, words: string[]): boolean {
 export function matchesAiFilters(p: Product, f: AiFilters, price: number, strict = true): boolean {
   const text = `${p.title} ${p.category} ${p.vendor} ${p.tags.join(" ")}`.toLowerCase();
   if (f.keywords.length && !hasAny(text, f.keywords)) return false;
-  if (f.category && categorizeProduct(p) !== f.category) return false;
+  // Produkter vi ikke klarer å kategorisere («annet») slipper gjennom hvis søkeordene passer.
+  if (f.category) {
+    const cat = categorizeProduct(p);
+    if (cat !== f.category && !(cat === "annet" && f.keywords.length)) return false;
+  }
   if (f.styles.length && !f.styles.some((s) => (p.styles || []).includes(s))) return false;
   if (f.minPrice !== null && price < f.minPrice) return false;
   if (f.maxPrice !== null && price > f.maxPrice) return false;

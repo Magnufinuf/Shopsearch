@@ -18,11 +18,17 @@ const SYSTEM = `Du tolker søk i Scavenger, en norsk søkemotor for klær og til
 Gjør søket om til filtre. Folk skriver ofte uformelt, med slang og skrivefeil.
 
 Regler:
-- keywords: produkttyper og ord som kan stå i produkttittelen eller taggene. Ta med norske og engelske varianter
-  (f.eks. "genser" -> ["genser", "sweater", "hoodie", "strikk"]). Ved vage ønsker ("noe varmt") velg konkrete typer.
-  Tom liste hvis søket bare er en stil, farge eller pris.
+- keywords: ord som kan stå i produkttittelen eller taggene. Et produkt vises hvis det inneholder MINST ETT av ordene,
+  så ALLE ordene må bety det brukeren ba om. Ta med norske og engelske varianter og skrivemåter av det samme.
+  Vær like spesifikk som søket – aldri bredere:
+  - "genser" -> ["genser", "sweater", "hoodie", "strikk", "sweatshirt"] (generelt ord, så like typer er greit)
+  - "full zip"/"full zipp" -> ["full zip", "fullzip", "zip hoodie", "zip-up", "zip jakke", "glidelås"]
+    (IKKE "hoodie", "sweatshirt" eller "zip" alene – da kommer hoodies uten glidelås og quarter-zip med)
+  - "quarter zip" -> ["quarter zip", "half zip", "halfzip", "1/4 zip"]
+  Spør brukeren etter en detalj (glidelås, hette, v-hals, et merke, et materiale), må hvert ord inneholde den detaljen.
+  Ved vage ønsker ("noe varmt") velg konkrete typer. Tom liste hvis søket bare er en stil, farge eller pris.
 - colors: farger på norsk og engelsk (f.eks. ["svart", "black"]).
-- category: én av ${CATEGORIES.map((c) => `"${c.slug}"`).join(", ")}, eller null.
+- category: bare når søket tydelig gjelder en hel kategori, ellers null. Én av ${CATEGORIES.map((c) => `"${c.slug}"`).join(", ")}, eller null.
 - styles: én eller flere av ${STYLES.map((s) => `"${s.slug}" (${s.label})`).join(", ")}. "Sossete"/"preppy" = "soss".
 - minPrice/maxPrice: i norske kroner. "billig" uten tall = maxPrice 500. Ellers null.
 - sizes: f.eks. ["M"] eller ["43"]. Tom liste hvis ingen.
@@ -83,7 +89,7 @@ async function interpret(query: string, lang: string, image?: ImageInput): Promi
 }
 
 // Samme søk gir samme svar, så vi lagrer tolkningen i et døgn (sparer tid og penger).
-const interpretCached = unstable_cache((query: string, lang: string) => interpret(query, lang), ["ai-search-v2", MODEL], { revalidate: 86400 });
+const interpretCached = unstable_cache((query: string, lang: string) => interpret(query, lang), ["ai-search-v3", MODEL], { revalidate: 86400 });
 
 // Bildesøk tar litt lenger tid.
 export const maxDuration = 30;

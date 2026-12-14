@@ -23,6 +23,17 @@ export type SmartQuery = {
 // triggers = ordene i søket som gir typen (standard: words + also). Merkenavn som «xbox» står ikke der,
 // så «xbox» finner bare Xbox, mens «gaming» finner alt.
 const TYPES: { label: string; words: string[]; also?: string[]; triggers?: string[]; exclude?: string[] }[] = [
+  // Full zip før hettegensere/gensere, så «full zip» bare gir plagg med glidelås hele veien.
+  {
+    label: "full zip-plagg",
+    words: ["full zip", "full-zip", "fullzip", "zip hoodie", "zip-hoodie", "zip-up", "zip up", "glidelås"],
+    triggers: ["full zip", "full zipp", "full-zip", "full-zipp", "fullzip", "fullzipp", "zip hoodie", "zip-hoodie", "zip-up", "zip up", "glidelås"],
+  },
+  {
+    label: "quarter zip-plagg",
+    words: ["quarter zip", "quarter-zip", "half zip", "half-zip", "halfzip", "1/4 zip"],
+    triggers: ["quarter zip", "quarter zipp", "quarter-zip", "half zip", "half zipp", "half-zip", "halfzip", "1/4 zip"],
+  },
   // Hettegensere før gensere, så «hoodie» gir bare hoodies, mens «genser» også tar med hoodies.
   {
     label: "hettegensere",
