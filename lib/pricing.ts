@@ -3,6 +3,8 @@
 // Er den ikke satt, regnes nettsiden som ikke lansert ennå, og alt er gratis.
 
 const FREE_MONTHS = 3;
+// Alle er uansett gratis til og med 14. april 2027 (betaling starter 15. april).
+const FREE_AT_LEAST_UNTIL = new Date("2027-04-15T00:00:00+02:00");
 
 export type FreePeriod = {
   free: boolean;
@@ -11,7 +13,7 @@ export type FreePeriod = {
 
 export function getFreePeriod(now: Date = new Date()): FreePeriod {
   const raw = process.env.LAUNCH_DATE?.trim();
-  if (!raw) return { free: true, freeUntil: null };
+  if (!raw) return now < FREE_AT_LEAST_UNTIL ? { free: true, freeUntil: FREE_AT_LEAST_UNTIL.toISOString() } : { free: true, freeUntil: null };
 
   const launch = new Date(raw);
   if (isNaN(launch.getTime())) {
@@ -19,8 +21,9 @@ export function getFreePeriod(now: Date = new Date()): FreePeriod {
     return { free: true, freeUntil: null };
   }
 
-  const freeUntil = new Date(launch);
+  let freeUntil = new Date(launch);
   freeUntil.setMonth(freeUntil.getMonth() + FREE_MONTHS);
+  if (freeUntil < FREE_AT_LEAST_UNTIL) freeUntil = FREE_AT_LEAST_UNTIL;
   return { free: now < freeUntil, freeUntil: freeUntil.toISOString() };
 }
 
