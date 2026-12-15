@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Personvern – Scavenger" };
 
 export default function PersonvernPage() {
   return (
-    <LegalPage title="Personvernerklæring" updated="28. oktober 2026">
+    <LegalPage title="Personvernerklæring" updated="15. desember 2026">
       <p>
         Scavenger er en søketjeneste som samler produkter fra flere nettbutikker på ett sted. Her forklarer vi hvilke
         opplysninger vi behandler, hvorfor, og hvilke rettigheter du har.
@@ -14,7 +14,9 @@ export default function PersonvernPage() {
 
       <H2>Når du søker</H2>
       <p>
-        Du trenger ikke konto for å søke. Vi lagrer ikke søkene dine. Søketeksten kan sendes til vår AI-leverandør
+        Du trenger ikke konto for å søke. Vi lagrer søketeksten og antall treff anonymt, uten navn, konto eller
+        IP-adresse, så vi kan se hva folk leter etter og gjøre søket bedre. Søk som inneholder e-postadresser eller
+        lange tall lagres ikke. Søketeksten kan sendes til vår AI-leverandør
         (Anthropic) for å forstå hva du leter etter. Den brukes bare til å svare på søket. For å vise priser i din valuta bruker vi hvilket
         land forespørselen kommer fra (gjettet ut fra IP-adressen av vår hostingleverandør). Landet brukes bare der og
         da og lagres ikke.

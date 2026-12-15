@@ -6,6 +6,7 @@ import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
 import { useT } from "@/lib/i18n";
 import ProductCard from "../../components/ProductCard";
 import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-search";
+import { logSearch } from "@/lib/search-log";
 import { AiFilters, fetchAiFilters, matchesAiFilters } from "@/lib/ai-search";
 import {
   Product,
@@ -108,6 +109,7 @@ export default function KategoriPage() {
     }
 
     setNotice(message);
+    if (query.trim()) logSearch(query, hits.length, "kategori");
     setResults(hits);
   }
 
