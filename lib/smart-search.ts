@@ -7,7 +7,8 @@ import { STYLES, extractStyle } from "@/lib/styles";
 export type SmartQuery = {
   // Hver gruppe er «ett av disse ordene må finnes». Alle gruppene må passe.
   // cats = produktet må også ligge i en av disse kategoriene. unknown = ord vi ikke kjenner (droppes hvis null treff).
-  groups: { label: string; words: string[]; soft: boolean; exclude?: string[]; cats?: string[]; unknown?: boolean }[];
+  // free = vanlig ord (ikke type/merke/kategori), droppes til slutt hvis søket ellers gir null treff.
+  groups: { label: string; words: string[]; soft: boolean; exclude?: string[]; cats?: string[]; unknown?: boolean; free?: boolean }[];
   understood: boolean; // false hvis søket har ord vi ikke forstår (da er AI-søket bedre)
   colors: { label: string; words: string[] }[];
   styles: string[];
@@ -424,6 +425,10 @@ const STOPWORDS = new Set([
   "ser", "leter", "trenger", "kul", "kule", "fin", "fine", "nice", "litt", "helst", "gjerne", "the", "a", "and", "of",
   "min", "mitt", "mine", "meg", "kan", "skal", "være", "er", "det", "den", "de", "av", "bra", "god", "gode", "ny", "nye",
   "kr", "kroner", "nok", "pris", "eller", "også", "veldig", "type", "slags", "sånn", "sånne", "ting", "stil", "style", "utstyr", "greier",
+  "liker", "elsker", "digger", "spiller", "bruker", "kjøpe", "kjøper", "finne", "finnes", "passer", "ønsker", "ønske", "gi", "får", "fått",
+  "skulle", "kunne", "ville", "hadde", "lyst", "gamle", "gammel", "gammelt", "knust", "knuste", "ødelagt", "ødela", "mistet", "fordi",
+  "ikke", "koster", "kostet", "mye", "mange", "lite", "liten", "stor", "store", "pent", "pen", "pene", "flott", "flotte", "bare", "akkurat",
+  "skolen", "skole", "jobb", "jobben", "hjemme", "ute", "inne", "dag", "dagen", "år", "året", "igjen", "da", "nå", "når", "hvis", "om", "tips", "forslag", "anbefal", "anbefale", "anbefaling", "hjelp", "hei", "hallo",
   "kjæresten", "kjæreste", "henne", "ham", "han", "hun", "her", "him", "mamma", "pappa", "mor", "far", "bror", "søster", "venn", "venner", "venninne", "bestevenn", "kompis", "girlfriend", "boyfriend", "mom", "dad",
   // engelsk
   "something", "some", "want", "need", "looking", "look", "with", "to", "an", "my", "me", "please", "good", "new", "in", "on", "that", "is", "are", "or", "for", "from",
@@ -683,9 +688,9 @@ export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery
     // Finnes det ikke, men ligner et ord i produktene («porshe»), brukes det ordet.
     const known = stems(word).some((f) => vocab.some((v) => v.includes(f)));
     const corrected = !known && vocab.length ? closestVocabWord(word, vocab) : null;
-    if (corrected) result.groups.push({ label: corrected, words: [corrected], soft: false });
+    if (corrected) result.groups.push({ label: corrected, words: [corrected], soft: false, unknown: true, free: true });
     else {
-      result.groups.push({ label: word, words: stems(word), soft: false, unknown: !known });
+      result.groups.push({ label: word, words: stems(word), soft: false, unknown: !known, free: true });
       if (!known) result.understood = false;
     }
   }
@@ -724,7 +729,8 @@ function buildSummary(q: SmartQuery): string {
 // ---------- Matching ----------
 
 // strict=false: dropper farge, størrelse og vage ønsker hvis søket ellers gir null treff.
-// level 0 = alt må passe, 1 = uten farge/størrelse/vage ønsker, 2 = også uten ord vi ikke kjenner.
+// level 0 = alt må passe, 1 = uten farge/størrelse/vage ønsker, 2 = også uten ord vi ikke kjenner/gjettet,
+// 3 = bare typer, merker og kategorier (vanlige ord som «liker» droppes).
 export function matchesSmartQuery(p: Product, q: SmartQuery, price: number, strict: boolean | number = true): boolean {
   const level = strict === true ? 0 : strict === false ? 1 : strict;
   const text = `${p.title} ${p.category} ${p.vendor} ${p.tags.join(" ")}`.toLowerCase();
@@ -733,6 +739,7 @@ export function matchesSmartQuery(p: Product, q: SmartQuery, price: number, stri
   for (const g of q.groups) {
     if (level >= 1 && g.soft) continue;
     if (level >= 2 && g.unknown) continue;
+    if (level >= 3 && g.free) continue;
     if (g.words.length && !g.words.some((w) => textHas(text, w))) return false;
     if (g.exclude?.some((w) => textHas(p.title.toLowerCase(), w))) return false;
     if (g.cats && !g.cats.includes(catOf())) return false;
@@ -752,8 +759,11 @@ export function matchesSmartQuery(p: Product, q: SmartQuery, price: number, stri
 // Hele søket med reserveplaner: strengt først, så uten farge/størrelse, så uten ukjente ord.
 export function smartSearch<T extends Product>(products: T[], q: SmartQuery, priceOf: (p: T) => number): { hits: T[]; exact: boolean } {
   // Uten noe å filtrere på (bare ukjente ord som «jbl») skal vi ikke vise hele katalogen.
-  const filters = q.groups.some((g) => !g.unknown && !g.soft) || q.styles.length > 0 || q.minPrice !== null || q.maxPrice !== null || q.gender !== null;
-  for (const level of filters ? [0, 1, 2] : [0, 1]) {
+  const other = q.styles.length > 0 || q.minPrice !== null || q.maxPrice !== null || q.gender !== null;
+  const levels = [0, 1];
+  if (other || q.groups.some((g) => !g.unknown && !g.soft)) levels.push(2);
+  if (other || q.groups.some((g) => !g.free && !g.soft)) levels.push(3);
+  for (const level of levels) {
     const hits = products.filter((p) => matchesSmartQuery(p, q, priceOf(p), level));
     if (hits.length) return { hits, exact: level === 0 };
   }

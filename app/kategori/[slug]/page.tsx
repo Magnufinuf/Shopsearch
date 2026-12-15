@@ -69,10 +69,11 @@ export default function KategoriPage() {
     // Forstår det smarte søket alle ordene, trengs ikke AI-en (raskere og mer presist).
     const vocab = buildVocabulary(everyProduct);
     const smart = parseSmartQuery(query, vocab);
-    if (query.trim() && !smart.understood && aiCache.current?.query !== query) {
+    const needsAi = query.trim() !== "" && (!smart.understood || !smartSearch(everyProduct, smart, (p) => p.price).exact);
+    if (needsAi && aiCache.current?.query !== query) {
       aiCache.current = { query, filters: await fetchAiFilters(query) };
     }
-    const ai = query.trim() && !smart.understood ? aiCache.current?.filters ?? null : null;
+    const ai = needsAi ? aiCache.current?.filters ?? null : null;
     const rangeDef = PRICE_RANGES.find((r) => r.key === priceRange);
     const priceOf = (p: Product) => convertPrice(p.price, p.currency, currencyInfo, p.localPrices);
     const passesButtons = (p: Product) => {

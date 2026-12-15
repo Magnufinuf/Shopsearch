@@ -171,12 +171,12 @@ export default function Home() {
     // Forstår det smarte søket alle ordene («hoodie», «ps5 kontroller», «smykker under 300»), brukes det:
     // raskt, gratis og presist. Lange setninger og ord vi ikke kjenner går til AI-søket.
     const smart = parseSmartQuery(query, vocab);
-    const [info, ai]: [CurrencyInfo, AiFilters | null] = await Promise.all([
-      currencyInfo ?? fetchCurrencyInfo(all.map((p) => p.currency)),
-      smart.understood ? Promise.resolve(null) : fetchAiFilters(query, lang),
-    ]);
+    const info = currencyInfo ?? (await fetchCurrencyInfo(all.map((p) => p.currency)));
     setCurrencyInfo(info);
     const priceOf = (p: Product) => convertPrice(p.price, p.currency, info, p.localPrices);
+    const smartResult = smartSearch(all, smart, priceOf);
+    // Ga det smarte søket ikke et helt treff, spør vi AI-en også.
+    const ai: AiFilters | null = smart.understood && smartResult.exact ? null : await fetchAiFilters(query, lang);
 
     // AI-søk først (når det brukes). Gir det ingen treff, brukes det smarte søket.
     if (ai) {
@@ -191,7 +191,7 @@ export default function Home() {
 
     // Smart søk (gratis, uten AI): forstår «noe varmt», synonymer, skrivefeil, farger, pris og stil.
     // Gir det null treff, prøves det uten farge, størrelse og vage ønsker, og så uten ukjente ord.
-    const { hits, exact } = smartSearch(all, smart, priceOf);
+    const { hits, exact } = smartResult;
     // Forklaringen fra det vanlige søket finnes bare på norsk.
     const summary = exact ? (lang === "no" ? smart.summary : "") : t("Ingen helt like treff – her er det nærmeste vi fant");
 

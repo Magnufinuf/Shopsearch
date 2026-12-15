@@ -23,8 +23,9 @@ export async function fetchAiFilters(query: string, lang = "no"): Promise<AiFilt
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, lang }),
-      // Søket skal aldri henge på AI-en: etter 4 sekunder brukes vanlig søk.
-      signal: AbortSignal.timeout(4000),
+      // Søket skal aldri henge på AI-en: etter 8 sekunder brukes vanlig søk.
+      // (Enkle søk går ikke hit i det hele tatt, bare lange setninger og ord vi ikke kjenner.)
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
     return (await res.json()).filters ?? null;

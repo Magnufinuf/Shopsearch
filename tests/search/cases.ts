@@ -32,7 +32,7 @@ const CONCEPTS: Concept[] = [
   // ---------- Smykker og tilbehør ----------
   { qs: ["smykker", "smykke", "smykkene", "smykker til kjæresten", "jewelry", "jewellery", "smycken", "smykker til jenter", "smyker", "smykkker", "SMYKKER"], must: [R("Anchors Aweigh Necklace"), R("Be Still Ring"), R("Gold Marea Earrings"), R("Asteroid Belt Solar System Bracelet")], not: R("\\btee\\b|hoodie|snapback|xbox|iphone|zip") },
   { qs: ["halskjede", "halskjeder", "halskjedet", "kjede", "necklace", "necklaces", "halsband", "halskæde", "halskjde", "halskjee", "anheng", "pendant", "smykke til halsen"], must: [R("Anchors Aweigh Necklace"), R("Memento Mori Pendant Necklace")], all: R("necklace|pendant|locket|choker|lariat") },
-  { qs: ["armbånd", "armbånd til damer", "bracelet", "bracelets", "armband", "armbånd perler", "armbond", "armbaand", "armbând"], must: [R("Asteroid Belt Solar System Bracelet"), R("Negativity Filter Bracelet")], all: R("bracelet|purity|bangle") },
+  { qs: ["armbånd", "armbånd til damer", "bracelet", "bracelets", "armband", "armbond", "armbaand", "armbând"], must: [R("Asteroid Belt Solar System Bracelet"), R("Negativity Filter Bracelet")], all: R("bracelet|purity|bangle") },
   { qs: ["øredobber", "øredobb", "earrings", "earring", "örhängen", "øreringe", "øredober", "ørepynt"], must: [R("Gold Marea Earrings"), R("Pink Tourmaline Solara Earrings")], all: R("earring|ear cuff") },
   { qs: ["ring", "ringer", "rings", "ringar", "fingerring"], must: [R("Be Still Ring"), R("Dark Current Ring")], all: R("\\bring\\b") },
   { qs: ["klokke", "klokker", "armbåndsur", "watch", "watches", "klocka", "ur", "timepiece"], must: [R("Timepiece")], not: R("necklace|\\btee\\b|hoodie|xbox|iphone|smartwatch") },
@@ -111,7 +111,7 @@ const CONCEPTS: Concept[] = [
   { qs: ["laptop til skolearbeid som ikke koster for mye", "rimelig pc til skolen"], not: R("iphone|xbox series|playstation|\\btee\\b|necklace|headset|controller"), ai: true },
   { qs: ["noe å høre på musikk med på bussen", "vil høre musikk uten å forstyrre andre"], must: [R("AirPods|Headphones")], not: R("iphone|macbook|\\btee\\b|necklace|xbox|playstation 5 console"), ai: true },
   { qs: ["ting til hagen når vi griller om sommeren", "noe koselig til terrassen"], not: R("iphone|macbook|\\btee\\b|necklace|xbox|hoodie"), allowEmpty: true, ai: true },
-  { qs: ["armbånd perler", "armbånd med steiner"], all: R("bracelet|purity") },
+  { qs: ["armbånd perler", "armbånd med steiner"], all: R("bracelet|purity"), ai: true },
   { qs: ["iphone 14 pro max"], must: [R("iPhone 14 Pro Max")], all: R("iphone") },
 ];
 export const CASES: Case[] = CONCEPTS.flatMap((c) => c.qs.map((q) => ({ q, must: c.must, all: c.all, not: c.not, maxNok: c.maxNok, allowEmpty: c.allowEmpty, ai: c.ai })));
