@@ -7,11 +7,13 @@ import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-searc
 import { AiFilters, aiSearch, fetchAiFilters, fetchImageFilters, matchesAiFilters, shrinkImage } from "@/lib/ai-search";
 import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
 import { logSearch } from "@/lib/search-log";
+import { buildSuggestIndex, suggest } from "@/lib/suggestions";
 import { useLang, useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { recommend } from "@/lib/for-you";
 import ProductCard from "./components/ProductCard";
 import InstallPrompt from "./components/InstallPrompt";
+import SearchSuggestions from "./components/SearchSuggestions";
 import { CameraIcon, CloseIcon } from "./components/Icons";
 
 type Product = {
@@ -86,6 +88,39 @@ export default function Home() {
   // Bildesøk: bildet man søkte med (vises over resultatene) og feilmelding.
   const [searchImage, setSearchImage] = useState<string | null>(null);
   const [imageError, setImageError] = useState("");
+  // Forslag mens man skriver: vises når feltet har fokus og man har skrevet noe siden sist søk.
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestActive, setSuggestActive] = useState(-1);
+  const [lastSearched, setLastSearched] = useState("");
+  const suggestIndex = useMemo(() => (catalog?.length ? buildSuggestIndex(catalog) : null), [catalog]);
+  const suggestions = useMemo(
+    () => (suggestIndex && suggestOpen ? suggest(suggestIndex, query) : { terms: [], products: [] }),
+    [suggestIndex, suggestOpen, query]
+  );
+  const suggestCount = suggestions.terms.length + suggestions.products.length;
+
+  function pickTerm(term: string) {
+    setQuery(term);
+    setSuggestOpen(false);
+    runSearch(term);
+  }
+
+  // Piltaster, Enter og Escape i søkefeltet.
+  function onSearchKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!suggestOpen || suggestCount === 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      // -1 = ingen valgt (bare søkefeltet). Går rundt fra siste til første.
+      setSuggestActive((i) => ((i + 1 + step + suggestCount + 1) % (suggestCount + 1)) - 1);
+    } else if (e.key === "Escape") {
+      setSuggestOpen(false);
+    } else if (e.key === "Enter" && suggestActive >= 0 && suggestActive < suggestCount) {
+      e.preventDefault();
+      if (suggestActive < suggestions.terms.length) pickTerm(suggestions.terms[suggestActive].term);
+      else document.querySelector<HTMLAnchorElement>(`[data-suggest-index="${suggestActive}"]`)?.click();
+    }
+  }
 
   useEffect(() => {
     fetch("/api/products")
@@ -152,6 +187,7 @@ export default function Home() {
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
+    setSuggestOpen(false);
     await runSearch(query);
   }
 
@@ -162,6 +198,8 @@ export default function Home() {
   }
 
   async function runSearch(query: string) {
+    setLastSearched(query);
+    setSuggestOpen(false);
     setLoading(true);
     setSearched(true);
     setAiSummary(null);
@@ -232,11 +270,24 @@ export default function Home() {
         <p className="max-w-md text-lg" style={{ color: "var(--foreground)", opacity: 0.7 }}>
           {t("Fortell oss hva du leter etter, så finner vi de beste alternativene.")}
         </p>
-        <form onSubmit={handleSearch} className="flex w-full max-w-lg gap-2">
+        <form onSubmit={handleSearch} className="flex w-full max-w-lg gap-2" style={{ position: "relative" }}>
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSuggestOpen(true);
+              setSuggestActive(-1);
+            }}
+            onKeyDown={onSearchKey}
+            onFocus={() => query.trim() !== lastSearched.trim() && setSuggestOpen(true)}
+            onBlur={() => setSuggestOpen(false)}
+            autoComplete="off"
+            enterKeyHint="search"
+            role="combobox"
+            aria-expanded={suggestOpen && suggestCount > 0}
+            aria-autocomplete="list"
+            aria-controls="search-suggestions"
             placeholder={t("F.eks. noe varmt til vinteren under 1000 kr")}
             className="min-w-0 flex-1 rounded-full border px-5 py-3 text-base outline-none"
             style={{
@@ -270,6 +321,16 @@ export default function Home() {
           >
             {t("Søk")}
           </button>
+          {suggestOpen && (
+            <SearchSuggestions
+              terms={suggestions.terms}
+              products={suggestions.products}
+              active={suggestActive}
+              currencyInfo={currencyInfo}
+              onPickTerm={pickTerm}
+              onHover={setSuggestActive}
+            />
+          )}
         </form>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>

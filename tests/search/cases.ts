@@ -21,6 +21,7 @@ const CONCEPTS: Concept[] = [
   { qs: ["rød t-skjorte", "red tee", "rød tskjorte"], must: [R("red porsche tee")], all: R("\\btee\\b") },
   { qs: ["blå t-skjorte", "blue t-shirt"], must: [R("blue porsche tee")], all: R("\\btee\\b") },
   { qs: ["bil t-skjorte", "car tee", "t-skjorte med bil"], must: [R("Speed men's car tee")], all: R("\\btee\\b") },
+  { qs: ["skjorte", "skjorter", "shirt"], not: R("\\btee\\b|t-shirt"), allowEmpty: true },
   { qs: ["lue", "luer", "beanie", "beanies", "strikkelue", "mössa", "hue", "vinterlue"], must: [R("Skarvet Lue")], not: R("necklace|bracelet|\\btee\\b|hoodie|zip|snapback") },
   { qs: ["caps", "cap", "snapback", "snapbacks", "keps", "kasket", "baseball cap"], must: [R("Snapback")], not: R("necklace|bracelet|\\btee\\b|hoodie|lue|zip") },
   { qs: ["hatt", "hatter", "hat", "hats", "hattar"], must: [R("Havoc Hat")], not: R("necklace|bracelet|\\btee\\b|hoodie|zip|tree") },

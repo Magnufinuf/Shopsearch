@@ -24,6 +24,8 @@ export const EN_SEARCH: Record<string, string> = {
   "Vis flere": "Show more",
   "Fremhevet": "Featured",
   "Anbefalt": "Recommended",
+  "Søkeforslag": "Suggestions",
+  "Produkter": "Products",
 
   // Kategorisiden
   "Alle priser": "All prices",
