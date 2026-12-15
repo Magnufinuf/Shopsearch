@@ -9,6 +9,8 @@ import CommentsSheet from "../components/CommentsSheet";
 import { BagIcon, CommentIcon, FilterIcon, HeartIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "../components/Icons";
 import { CurrencyInfo, fetchCurrencyInfo, priceLabel } from "@/lib/currency";
 import { useT } from "@/lib/i18n";
+import Link from "next/link";
+import { storePath } from "@/lib/store-slug";
 import AdvertFilters, { Filters, NO_FILTERS, activeFilterCount, matchesFilters } from "./AdvertFilters";
 
 const iconShadow = "drop-shadow(0 1px 3px rgba(0,0,0,0.45))";
@@ -94,6 +96,8 @@ export function AdvertSlide({
 
       <div style={{ position: "absolute", left: 16, right: 84, bottom: 28, color: "white" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+          {/* Logo og navn går til butikkens hjemmeside på Scavenger. */}
+          <Link href={storePath(advert.store_domain)} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1, color: "white", textDecoration: "none" }}>
           {advert.store_logo ? (
             <img src={advert.store_logo} alt="" style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover", backgroundColor: "white", border: "2px solid rgba(255,255,255,0.9)", flexShrink: 0 }} />
           ) : (
@@ -105,6 +109,7 @@ export function AdvertSlide({
             <p style={{ margin: 0, fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</p>
             {category && <p style={{ margin: 0, fontSize: 12, opacity: 0.75 }}>{t(category.label)}</p>}
           </div>
+          </Link>
           {/* Produktannonse: rett til produktet. Butikkannonse: til forsiden av butikken. */}
           <a
             href={advertTargetUrl(advert)}
