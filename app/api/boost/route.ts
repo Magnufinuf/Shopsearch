@@ -15,6 +15,9 @@ async function loadBoost(shop: string): Promise<StoreBoost | null> {
 }
 
 // Status for admin-siden.
+// Boost selges ikke ennå (betaling settes opp når Stripe er klart). Gratis Boost fra avtaler virker som før.
+const FOR_SALE = false;
+
 export async function GET() {
   const shop = await getSessionShop();
   if (!shop) return notLoggedIn();
@@ -29,7 +32,7 @@ export async function GET() {
     }
   }
   // Uten Stripe-abonnement er Boost gitt gratis (f.eks. som del av en avtale).
-  return NextResponse.json({ supported: true, active: isBoostActive(boost.boosted_until), until: boost.boosted_until, canceling, free: !boost.boost_subscription_id });
+  return NextResponse.json({ supported: true, active: isBoostActive(boost.boosted_until), until: boost.boosted_until, canceling, free: !boost.boost_subscription_id, forSale: FOR_SALE });
 }
 
 export async function POST(request: Request) {
@@ -41,6 +44,7 @@ export async function POST(request: Request) {
 
   try {
     if (action === "start") {
+      if (!FOR_SALE) return NextResponse.json({ error: "Boost er ikke tilgjengelig ennå." }, { status: 403 });
       if (isBoostActive(boost.boosted_until) && boost.boost_subscription_id) {
         return NextResponse.json({ error: "Dere har allerede Boost." }, { status: 400 });
       }
