@@ -5,6 +5,7 @@ import { join } from "path";
 import { CASES, Case } from "./cases";
 import { parseSmartQuery, buildVocabulary, smartSearch } from "../../lib/smart-search";
 import { aiSearch, AiFilters } from "../../lib/ai-search";
+import { buildSuggestIndex, suggest } from "../../lib/suggestions";
 import type { Product } from "../../lib/categories";
 
 const dir = __dirname;
@@ -65,6 +66,18 @@ async function main() {
       fails++;
       console.log(`✗ "${c.q}" [${via}, ${hits.length} treff]: ${errs.slice(0, 5).join("; ")}`);
     } else if (only) console.log(`✓ "${c.q}" [${via}]: ${hits.map((p) => p.title.slice(0, 40)).join(" | ")}`);
+  }
+  // Forslag mens man skriver: første forslag for noen vanlige begynnelser.
+  const index = buildSuggestIndex(all);
+  const SUGGEST: [string, string][] = [["het", "hettegenser"], ["hoo", "hoodie"], ["xb", "xbox"], ["ip", "iphone"], ["arm", "armbånd"], ["kaf", "kaffe"], ["full", "full zip"], ["sm", "smykke"]];
+  for (const [typed, first] of SUGGEST) {
+    if (only) continue;
+    total++;
+    const got = suggest(index, typed).terms[0]?.term;
+    if (got !== first) {
+      fails++;
+      console.log(`✗ forslag for "${typed}": fikk "${got}", ventet "${first}"`);
+    }
   }
   console.log(`\n${total - fails}/${total} testsøk ok${useAi ? " (med AI)" : ""}`);
   if (fails) process.exit(1);

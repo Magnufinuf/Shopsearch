@@ -174,7 +174,7 @@ const TYPES: TypeDef[] = [
     label: "kontrollere",
     triggers: ["controller", "controllers", "kontroller", "kontrollere", "kontrolleren", "kontroler", "controler", "håndkontroll", "håndkontroller", "handkontroll", "gamepad", "joystick", "mando", "spillkontroller"],
     words: ["controller", "dualsense", "gamepad", "joystick"],
-    exclude: ["skin", "grips", "console", "konsoll", "bundle"],
+    exclude: ["skin", "grips", "video games & consoles", "console with", "konsoll", "bundle"],
   },
   {
     label: "gaming-PC",
@@ -741,7 +741,8 @@ export function matchesSmartQuery(p: Product, q: SmartQuery, price: number, stri
     if (level >= 2 && g.unknown) continue;
     if (level >= 3 && g.free) continue;
     if (g.words.length && !g.words.some((w) => textHas(text, w))) return false;
-    if (g.exclude?.some((w) => textHas(p.title.toLowerCase(), w))) return false;
+    // Unntak sjekkes mot navn og produkttype (ikke tagger, som ofte er rotete).
+    if (g.exclude?.some((w) => textHas(`${p.title} ${p.category}`.toLowerCase(), w))) return false;
     if (g.cats && !g.cats.includes(catOf())) return false;
   }
   // Stiler (old money, streetwear …) gjelder bare klær og tilbehør.
@@ -768,4 +769,19 @@ export function smartSearch<T extends Product>(products: T[], q: SmartQuery, pri
     if (hits.length) return { hits, exact: level === 0 };
   }
   return { hits: [], exact: false };
+}
+
+// Ord søket forstår (produkttyper, kategorier, merker) – brukes til forslag mens man skriver.
+export function suggestionCandidates(): string[] {
+  const out = new Set<string>();
+  const add = (w: string) => {
+    const s = w.toLowerCase().trim();
+    if (s.length >= 2 && /^[a-zæøå0-9][a-zæøå0-9 \-]*$/.test(s)) out.add(s);
+  };
+  // Bare «ekte» ord (ikke skrivefeil-varianter og oversettelser fra also/triggers).
+  for (const t of TYPES) [...t.words, t.label].forEach(add);
+  for (const c of CATEGORY_WORDS) [c.label, c.triggers[0]].forEach(add);
+  Object.keys(BRAND_ALIASES).filter((k) => !["xbx", "ps"].includes(k)).forEach(add);
+  for (const s of STYLES) [s.label, s.aliases[0]].forEach(add);
+  return Array.from(out);
 }
