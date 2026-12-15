@@ -60,7 +60,7 @@ export async function GET() {
     const saved = row.product as SavedProduct;
     const now = current.get(saved.id);
     return now
-      ? { ...saved, title: now.title, price: now.price, currency: now.currency, localPrices: "localPrices" in now ? now.localPrices : undefined, image: now.image || saved.image, url: now.url }
+      ? { ...saved, title: now.title, price: now.price, currency: now.currency, localPrices: "localPrices" in now ? now.localPrices : undefined, compareAtPrice: "compareAtPrice" in now ? now.compareAtPrice : undefined, localCompareAt: "localCompareAt" in now ? now.localCompareAt : undefined, image: now.image || saved.image, url: now.url }
       : saved;
   });
   return NextResponse.json({ products });

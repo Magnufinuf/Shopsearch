@@ -2,6 +2,7 @@
 // Butikken lager en API-nøkkel med lesetilgang til Wix Stores og limer den inn hos oss sammen med lenken til nettstedet.
 // Nye butikker bruker katalog V3, eldre butikker katalog V1. Vi prøver V3 først.
 import { detectStyles } from "./styles";
+import { compareAt } from "./categories";
 
 const API = "https://www.wixapis.com";
 const PAGE_SIZE = 100;
@@ -57,6 +58,7 @@ type WixProduct = {
   name: string;
   url: string;
   price: number;
+  compareAtPrice?: number;
   currency: string;
   image: string;
   description: string;
@@ -71,6 +73,8 @@ type V3Product = {
   url?: { url?: string } | string;
   currency?: string | null;
   actualPriceRange?: { minValue?: { amount?: string } };
+  compareAtPriceRange?: { minValue?: { amount?: string } };
+  inventory?: { availabilityStatus?: string };
   media?: { main?: { image?: { url?: string; id?: string } } };
   plainDescription?: string | null;
   brand?: { name?: string | null };
@@ -88,6 +92,7 @@ async function fetchV3(siteId: string, apiKey: string): Promise<WixProduct[]> {
       await wixPost(siteId, apiKey, "/stores/v3/products/query", { query, fields });
     for (const p of data.products || []) {
       if (!p.id || !p.name || p.visible === false) continue;
+      if (p.inventory?.availabilityStatus === "OUT_OF_STOCK") continue;
       const url = typeof p.url === "string" ? p.url : p.url?.url || "";
       const image = p.media?.main?.image;
       out.push({
@@ -95,6 +100,7 @@ async function fetchV3(siteId: string, apiKey: string): Promise<WixProduct[]> {
         name: p.name,
         url,
         price: parseFloat(p.actualPriceRange?.minValue?.amount || "0") || 0,
+        compareAtPrice: compareAt(parseFloat(p.actualPriceRange?.minValue?.amount || "0") || 0, p.compareAtPriceRange?.minValue?.amount),
         currency: p.currency || "NOK",
         image: image?.url || (image?.id ? `https://static.wixstatic.com/media/${image.id}` : ""),
         description: p.plainDescription || "",
@@ -114,6 +120,7 @@ type V1Product = {
   visible?: boolean | null;
   productPageUrl?: { base?: string; path?: string };
   priceData?: { currency?: string; price?: number | null; discountedPrice?: number };
+  stock?: { inStock?: boolean };
   media?: { mainMedia?: { image?: { url?: string } } };
   description?: string | null;
   brand?: string | null;
@@ -130,6 +137,7 @@ async function fetchV1(siteId: string, apiKey: string): Promise<WixProduct[]> {
     const items = data.products || [];
     for (const p of items) {
       if (!p.id || !p.name || p.visible === false) continue;
+      if (p.stock?.inStock === false) continue;
       const base = (p.productPageUrl?.base || "").replace(/\/$/, "");
       const path = p.productPageUrl?.path || "";
       out.push({
@@ -137,6 +145,7 @@ async function fetchV1(siteId: string, apiKey: string): Promise<WixProduct[]> {
         name: p.name,
         url: base && path ? `${base}${path.startsWith("/") ? "" : "/"}${path}` : "",
         price: p.priceData?.discountedPrice ?? p.priceData?.price ?? 0,
+        compareAtPrice: compareAt(p.priceData?.discountedPrice ?? p.priceData?.price ?? 0, p.priceData?.price),
         currency: p.priceData?.currency || "NOK",
         image: p.media?.mainMedia?.image?.url || "",
         description: (p.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
@@ -185,6 +194,7 @@ export async function fetchWixProducts(store: WixStore) {
         id: `${domain}-${p.id}`,
         title: p.name,
         price: p.price,
+        compareAtPrice: p.compareAtPrice,
         currency: p.currency,
         category: "",
         vendor: store.display_name || p.brand || domain,

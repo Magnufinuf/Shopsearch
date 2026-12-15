@@ -1,6 +1,7 @@
 // Kobling mot WooCommerce-butikker via REST API-et deres (kun server).
 // Butikken lager en lesenøkkel (consumer key/secret) i WooCommerce og limer den inn hos oss.
 import { detectStyles } from "./styles";
+import { compareAt } from "./categories";
 
 export function isShopifyDomain(domain: string): boolean {
   return domain.endsWith(".myshopify.com");
@@ -60,6 +61,8 @@ type WooProduct = {
   status: string;
   catalog_visibility?: string;
   price: string;
+  regular_price?: string;
+  stock_status?: string; // instock | outofstock | onbackorder
   date_created_gmt?: string;
   description?: string;
   short_description?: string;
@@ -108,7 +111,7 @@ export async function fetchWooProducts(store: WooStore) {
   }
 
   const products = raw
-    .filter((p) => p.status === "publish" && p.catalog_visibility !== "hidden" && p.permalink)
+    .filter((p) => p.status === "publish" && p.catalog_visibility !== "hidden" && p.permalink && p.stock_status !== "outofstock")
     .map((p) => {
       const category = p.categories?.[0]?.name || "";
       const tags = (p.tags || []).map((t) => t.name);
@@ -117,6 +120,7 @@ export async function fetchWooProducts(store: WooStore) {
         id: `${domain}-${p.id}`,
         title: p.name,
         price: parseFloat(p.price || "0") || 0,
+        compareAtPrice: compareAt(parseFloat(p.price || "0") || 0, p.regular_price),
         currency,
         category,
         vendor: store.display_name || domain,
