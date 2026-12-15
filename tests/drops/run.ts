@@ -15,7 +15,11 @@ const cases: Case[] = [
   { input: { title: "Chain necklace", description: "Hangs with a small drop pendant" }, label: null },
   { input: { title: "Bukse", description: "Str. 1.5 cm" }, label: null },
   { input: { title: "Lue", description: "Laget i Norge. Tåler noen drops of rain." }, label: null },
+  { input: { title: "Gta V Premium Online Edition (PlayStation 4)", description: "Platform: PlayStation 4 Publisher: Take-Two Interactive Release date: November 6, 2018 Country of origin: United States", available: true }, label: null },
+  { input: { title: "Lost Soul Aside (PlayStation 5)", description: "Publisher: Sony PlayStation Release date: August 29, 2025", available: true }, label: null },
   // Drops
+  { input: { title: "Skarvet Full Zip", tags: ["drop-1", "full-zip"], available: true, description: "Pre-drop – leveres i februar 2027 Dette er en forhåndsbestilling. Du betaler nå, og genseren sendes til deg i februar 2027. Kun 50 nummererte gensere i Drop 01." }, label: "Drop 1", comingSoon: false },
+  { input: { title: "Nytt spill (PS5)", description: "Release date: March 3, 2027" }, label: "Kommer snart", releaseAt: "2027-03-02T23:00:00.000Z" },
   { input: { title: "Skarvet Full Zip", tags: ["drop-1", "merino"], available: true }, label: "Drop 1", comingSoon: false },
   { input: { title: "Hoodie", tags: ["Drop 2"] }, label: "Drop 2" },
   { input: { title: "Genser DROP 3" }, label: "Drop 3" },

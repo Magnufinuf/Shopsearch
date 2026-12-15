@@ -14,7 +14,9 @@ type Input = { title: string; tags?: string[]; category?: string; description?: 
 const FALSE_DROP = /\b(drop[\s-]?shoulders?|dropped[\s-]?shoulders?|drop[\s-]?earrings?|drop[\s-]?øredobber|tear[\s-]?drops?|rain[\s-]?drops?|dew[\s-]?drops?|drop[\s-]?ship\w*|drop[\s-]?down|drop[\s-]?in|drop[\s-]?leaf|drop[\s-]?waist|drop[\s-]?crotch|drop[\s-]?proof|drop[\s-]?protection|drop[\s-]?test\w*|drop[\s-]?resistant|drops?\s+of)\b/gi;
 
 // Sterke tegn, gjelder også i beskrivelsen.
-const STRONG = /\b(dropp(?:et|en|ene)?|drop(?:en|ene|et)|drop\s*#?\s*\d{1,3}|(?:the|new|next|neste|nytt?|vårt|our|limited|exclusive|eksklusiv[et]?)\s+drop|kommer snart|coming soon|slippes|lanseres|release date|releases on|pre[\s-]?order|forhåndsbestill\w*)\b/i;
+const STRONG = /\b(dropp(?:et|en|ene)?|drop(?:en|ene|et)|drop\s*#?\s*\d{1,3}|(?:the|new|next|neste|nytt?|vårt|our|limited|exclusive|eksklusiv[et]?)\s+drop|kommer snart|coming soon|pre[\s-]?order|pre[\s-]?drop\w*|forhåndsbestill\w*)\b/i;
+// Teller bare når det står en dato fremover i tid (spill har f.eks. «Release date: 2018»).
+const RELEASE_WORDS = /\b(slippes|lanseres|release date|releases? on|launch(?:es)? on)\b/i;
 // I tittel og produkttype holder ordet «drop» alene.
 const WORD = /\bdrops?\b/i;
 const SOON = /\b(kommer snart|coming soon|pre[\s-]?order|forhåndsbestill\w*|upcoming)\b/i;
@@ -61,8 +63,8 @@ export function findReleaseDate(text: string, now = Date.now()): Date | null {
     if (!m[3] && !m[4]) continue;
     push(m[3] ? Number(m[3]) : null, Number(m[2]), Number(m[1]), m[4], m[5]);
   }
-  for (const m of text.matchAll(new RegExp(String.raw`\b(\d{1,2})\.?\s+(${MONTH_RE})\.?(?:\s+(20\d{2}))?` + CLOCK, "gi"))) push(m[3] ? Number(m[3]) : null, MONTHS[m[2].toLowerCase()], Number(m[1]), m[4], m[5]);
-  for (const m of text.matchAll(new RegExp(String.raw`\b(${MONTH_RE})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?` + CLOCK, "gi"))) push(m[3] ? Number(m[3]) : null, MONTHS[m[1].toLowerCase()], Number(m[2]), m[4], m[5]);
+  for (const m of text.matchAll(new RegExp(String.raw`\b(\d{1,2})\.?\s+(${MONTH_RE})\b\.?(?:\s+(20\d{2}))?` + CLOCK, "gi"))) push(m[3] ? Number(m[3]) : null, MONTHS[m[2].toLowerCase()], Number(m[1]), m[4], m[5]);
+  for (const m of text.matchAll(new RegExp(String.raw`\b(${MONTH_RE})\.?\s+(\d{1,2})(?!\d)(?:st|nd|rd|th)?(?:,?\s+(20\d{2}))?` + CLOCK, "gi"))) push(m[3] ? Number(m[3]) : null, MONTHS[m[1].toLowerCase()], Number(m[2]), m[4], m[5]);
   const year = 366 * 24 * 3600_000;
   return found.filter((d) => d.getTime() > now && d.getTime() < now + year).sort((a, b) => a.getTime() - b.getTime())[0] || null;
 }
@@ -75,10 +77,10 @@ export function detectDrop(p: Input, now = Date.now()): DetectedDrop | null {
   const body = (p.description || "").replace(FALSE_DROP, " ");
   const tagText = tags.join(" ").replace(FALSE_DROP, " ");
   const strong = STRONG.test(head) || STRONG.test(body) || STRONG.test(tagText);
-  const isDrop = !!tagLabel || soonTag || strong || WORD.test(head);
-  if (!isDrop) return null;
-
   const release = findReleaseDate(`${p.title}\n${tags.join("\n")}\n${p.description || ""}`, now);
+  const releaseWords = !!release && (RELEASE_WORDS.test(head) || RELEASE_WORDS.test(body) || RELEASE_WORDS.test(tagText));
+  const isDrop = !!tagLabel || soonTag || strong || releaseWords || WORD.test(head);
+  if (!isDrop) return null;
   const soonWords = soonTag || SOON.test(head) || SOON.test(body) || SOON.test(tagText);
   // Kommende = dato fremover, eller «kommer snart»/pre-order. Et utsolgt drop-produkt uten slike ord er bare utsolgt.
   const comingSoon = !!release || (soonWords && p.available !== true);
