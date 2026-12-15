@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
 import { useT } from "@/lib/i18n";
 import ProductCard from "../../components/ProductCard";
-import { buildVocabulary, matchesSmartQuery, parseSmartQuery } from "@/lib/smart-search";
+import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-search";
 import { AiFilters, fetchAiFilters, matchesAiFilters } from "@/lib/ai-search";
 import {
   Product,
@@ -66,11 +66,13 @@ export default function KategoriPage() {
   async function runSearch() {
     // AI-søk hvis det er satt opp (ANTHROPIC_API_KEY), ellers samme smarte søk som på forsiden.
     // Knappene for kjønn og pris gjelder uansett.
-    if (query.trim() && aiCache.current?.query !== query) {
+    // Forstår det smarte søket alle ordene, trengs ikke AI-en (raskere og mer presist).
+    const vocab = buildVocabulary(everyProduct);
+    const smart = parseSmartQuery(query, vocab);
+    if (query.trim() && !smart.understood && aiCache.current?.query !== query) {
       aiCache.current = { query, filters: await fetchAiFilters(query) };
     }
-    const ai = query.trim() ? aiCache.current?.filters ?? null : null;
-    const smart = parseSmartQuery(query, buildVocabulary(everyProduct));
+    const ai = query.trim() && !smart.understood ? aiCache.current?.filters ?? null : null;
     const rangeDef = PRICE_RANGES.find((r) => r.key === priceRange);
     const priceOf = (p: Product) => convertPrice(p.price, p.currency, currencyInfo, p.localPrices);
     const passesButtons = (p: Product) => {
@@ -80,12 +82,13 @@ export default function KategoriPage() {
       const matchesGender = gender === "alle" || detectGender(p) === gender;
       return matchesRangeMin && matchesRangeMax && matchesGender;
     };
-    const search = (list: Product[], strict: boolean) =>
-      list.filter(
-        (p) =>
-          passesButtons(p) &&
-          (ai ? matchesAiFilters(p, ai, priceOf(p), strict) : matchesSmartQuery(p, smart, priceOf(p), strict))
-      );
+    const search = (list: Product[], strict: boolean) => {
+      const inButtons = list.filter(passesButtons);
+      if (ai) return inButtons.filter((p) => matchesAiFilters(p, ai, priceOf(p), strict, vocab));
+      // Smart søk: strengt, så løsere. Siste runde (uten ukjente ord) bare når vi har lov å være løse.
+      const { hits, exact } = smartSearch(inButtons, smart, priceOf);
+      return strict && !exact ? [] : hits;
+    };
 
     let hits = search(allProducts, true);
     if (hits.length === 0) hits = search(allProducts, false);

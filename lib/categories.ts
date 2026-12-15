@@ -74,6 +74,8 @@ export const CATEGORIES: CategoryDef[] = [
       "poster", "plakat", "canvas", "wall art", "maleri", "bilderamme", "pute", "pillow", "teppe", "blanket", "pledd",
       "kopp", "krus", "mug", "lampe", "lamp", "lys", "candle", "vase", "møbel", "stol", "chair", "bord", "table",
       "hylle", "shelf", "speil", "mirror", "dekor", "decor", "interiør",
+      "christmas tree", "juletre", "julepynt", "fire pit", "bonfire", "bålpanne", "patio", "coffee maker", "cold brew",
+      "pour over", "kaffetrakter", "french press", "candle holder", "lysestake", "trivet", "ozone generator", "air purifier",
     ],
   },
 ];

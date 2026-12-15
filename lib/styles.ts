@@ -54,7 +54,7 @@ export const STYLES: StyleDef[] = [
   {
     slug: "friluft",
     label: "Friluft",
-    aliases: ["friluft", "gorpcore", "outdoor", "tur"],
+    aliases: ["friluft", "gorpcore", "outdoor", "tur", "turklær", "friluftsklær", "hiking", "fjelltur"],
     keywords: [
       "gorpcore", "outdoor", "friluft", "fleece", "skalljakke", "shell", "gore-tex", "goretex", "dunjakke",
       "puffer", "anorak", "arc'teryx", "arcteryx", "the north face", "patagonia", "salomon", "bergans", "norrøna",

@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
 import { STYLES } from "@/lib/styles";
-import { buildVocabulary, matchesSmartQuery, parseSmartQuery } from "@/lib/smart-search";
-import { AiFilters, fetchAiFilters, fetchImageFilters, matchesAiFilters, shrinkImage } from "@/lib/ai-search";
+import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-search";
+import { AiFilters, aiSearch, fetchAiFilters, fetchImageFilters, matchesAiFilters, shrinkImage } from "@/lib/ai-search";
 import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
 import { useLang, useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
@@ -137,11 +137,11 @@ export default function Home() {
     }
     // Strengt først, så uten farge/størrelse, og til slutt bare hva slags plagg det er.
     const priceOf = (p: Product) => convertPrice(p.price, p.currency, info, p.localPrices);
-    let hits = all.filter((p) => matchesAiFilters(p, ai, priceOf(p)));
-    if (hits.length === 0) hits = all.filter((p) => matchesAiFilters(p, ai, priceOf(p), false));
+    const vocab = buildVocabulary(all);
+    let hits = aiSearch(all, ai, priceOf, vocab);
     if (hits.length === 0) {
       const loose = { ...ai, styles: [], gender: null, category: null };
-      hits = all.filter((p) => matchesAiFilters(p, loose, priceOf(p), false));
+      hits = all.filter((p) => matchesAiFilters(p, loose, priceOf(p), false, vocab));
     }
     setAiSummary(ai.summary || null);
     setResults(hits);
@@ -166,19 +166,21 @@ export default function Home() {
     setSearchImage(null);
     setImageError("");
     setSort("relevans");
-    // Henter produkter (hvis ikke allerede hentet) og AI-tolkning samtidig.
-    const [all, ai]: [Product[], AiFilters | null] = await Promise.all([
-      catalog ?? fetch("/api/products").then((res) => res.json()).then((d) => (d.products || []) as Product[]),
-      fetchAiFilters(query, lang),
+    const all: Product[] = catalog ?? (await fetch("/api/products").then((res) => res.json()).then((d) => (d.products || []) as Product[]));
+    const vocab = buildVocabulary(all);
+    // Forstår det smarte søket alle ordene («hoodie», «ps5 kontroller», «smykker under 300»), brukes det:
+    // raskt, gratis og presist. Lange setninger og ord vi ikke kjenner går til AI-søket.
+    const smart = parseSmartQuery(query, vocab);
+    const [info, ai]: [CurrencyInfo, AiFilters | null] = await Promise.all([
+      currencyInfo ?? fetchCurrencyInfo(all.map((p) => p.currency)),
+      smart.understood ? Promise.resolve(null) : fetchAiFilters(query, lang),
     ]);
-    const info = currencyInfo ?? (await fetchCurrencyInfo(all.map((p) => p.currency)));
     setCurrencyInfo(info);
+    const priceOf = (p: Product) => convertPrice(p.price, p.currency, info, p.localPrices);
 
-    // AI-søk først. Gir det ingen treff, prøv uten farge/størrelse, og til slutt vanlig søk.
+    // AI-søk først (når det brukes). Gir det ingen treff, brukes det smarte søket.
     if (ai) {
-      const priceOf = (p: Product) => convertPrice(p.price, p.currency, info, p.localPrices);
-      let hits = all.filter((p) => matchesAiFilters(p, ai, priceOf(p)));
-      if (hits.length === 0) hits = all.filter((p) => matchesAiFilters(p, ai, priceOf(p), false));
+      const hits = aiSearch(all, ai, priceOf, vocab);
       if (hits.length > 0) {
         setAiSummary(ai.summary);
         setResults(hits);
@@ -188,16 +190,10 @@ export default function Home() {
     }
 
     // Smart søk (gratis, uten AI): forstår «noe varmt», synonymer, skrivefeil, farger, pris og stil.
-    // Gir det null treff, prøves det uten farge, størrelse og vage ønsker.
-    const smart = parseSmartQuery(query, buildVocabulary(all));
-    const priceOf = (p: Product) => convertPrice(p.price, p.currency, info, p.localPrices);
-    let hits = all.filter((p) => matchesSmartQuery(p, smart, priceOf(p)));
+    // Gir det null treff, prøves det uten farge, størrelse og vage ønsker, og så uten ukjente ord.
+    const { hits, exact } = smartSearch(all, smart, priceOf);
     // Forklaringen fra det vanlige søket finnes bare på norsk.
-    let summary = lang === "no" ? smart.summary : "";
-    if (hits.length === 0) {
-      hits = all.filter((p) => matchesSmartQuery(p, smart, priceOf(p), false));
-      summary = t("Ingen helt like treff – her er det nærmeste vi fant");
-    }
+    const summary = exact ? (lang === "no" ? smart.summary : "") : t("Ingen helt like treff – her er det nærmeste vi fant");
 
     setAiSummary(hits.length > 0 && summary ? summary : null);
     setResults(hits);
