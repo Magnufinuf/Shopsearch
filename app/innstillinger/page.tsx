@@ -1,5 +1,7 @@
 "use client";
 
+import { setForYouChoice } from "@/lib/for-you";
+import { useForYouChoice } from "../components/ForYouConsent";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { fetchSession } from "@/lib/session-client";
@@ -94,6 +96,7 @@ export default function InnstillingerPage() {
   const [editingUsername, setEditingUsername] = useState(false);
   const [notify, setNotify] = useState<{ notifyShares: boolean; notifyMentions: boolean; notifyPriceDrops?: boolean; ready: boolean; priceDropsReady?: boolean } | null>(null);
   const [notifyMessage, setNotifyMessage] = useState("");
+  const forYou = useForYouChoice();
 
   // Bare for å vite om lenken «Har du en butikk?» skal vises. Butikkinnstillinger ligger i Administrasjon.
   const [domain, setDomain] = useState("");
@@ -207,6 +210,13 @@ export default function InnstillingerPage() {
             </div>
           </>
         )}
+      </Panel>
+
+      {/* «For deg» krever samtykke, så valget kan endres her når som helst. */}
+      <Panel title={t("Personvern")}>
+        <Row label={t("Tilpass forsiden («For deg»)")} hint={t("Husker i nettleseren hva du trykker på og lagrer. Sendes aldri til oss.")}>
+          <Toggle on={forYou === "on"} onChange={(on) => setForYouChoice(on)} />
+        </Row>
       </Panel>
 
       {/* Varsler */}

@@ -11,6 +11,7 @@ import { CurrencyInfo, fetchCurrencyInfo, priceLabel } from "@/lib/currency";
 import { useT } from "@/lib/i18n";
 import Link from "next/link";
 import { storePath } from "@/lib/store-slug";
+import ReportButton from "../components/ReportButton";
 import AdvertFilters, { Filters, NO_FILTERS, activeFilterCount, matchesFilters } from "./AdvertFilters";
 
 const iconShadow = "drop-shadow(0 1px 3px rgba(0,0,0,0.45))";
@@ -158,6 +159,7 @@ export function AdvertSlide({
             onClick={onToggleMute}
           />
         )}
+        <ReportButton kind="annonse" target={String(advert.id)} link={`/adverts?annonse=${advert.id}`} label="⚑" style={{ color: "white", fontSize: 13, opacity: 0.45, textShadow: "0 1px 2px rgba(0,0,0,0.5)" }} />
       </div>
     </div>
   );
