@@ -1,6 +1,6 @@
 "use client";
 
-import { CurrencyInfo, priceLabel } from "@/lib/currency";
+import { CurrencyInfo, convertPrice, priceLabel } from "@/lib/currency";
 import { ClickSource, trackClick } from "@/lib/track";
 import { useSavedProducts } from "@/lib/saved-products";
 import { HeartIcon } from "./Icons";
@@ -12,6 +12,8 @@ export type CardProduct = {
   title: string;
   price: number;
   localPrices?: Record<string, number>;
+  compareAtPrice?: number;
+  localCompareAt?: Record<string, number>;
   currency: string;
   vendor: string;
   image: string;
@@ -42,6 +44,20 @@ function isNew(createdAt?: string): boolean {
   return age >= 0 && age < NEW_DAYS * 24 * 60 * 60 * 1000;
 }
 
+// Rabatt i hele prosent, regnet i samme valuta som prisen som vises.
+// Viser butikken en egen lokal pris uten lokal førpris, vises ingen rabatt (prisene kan ikke sammenlignes).
+export function discountOf(p: CardProduct, info: CurrencyInfo | null): { percent: number; before: string } | null {
+  if (!p.compareAtPrice) return null;
+  const localNow = info ? p.localPrices?.[info.currency] : undefined;
+  const localBefore = info ? p.localCompareAt?.[info.currency] : undefined;
+  if (localNow !== undefined && localBefore === undefined) return null;
+  const now = convertPrice(p.price, p.currency, info, p.localPrices);
+  const before = convertPrice(p.compareAtPrice, p.currency, info, p.localCompareAt);
+  const percent = Math.round((1 - now / before) * 100);
+  if (!(percent >= 1 && percent < 100)) return null;
+  return { percent, before: priceLabel(p.compareAtPrice, p.currency, info, p.localCompareAt) };
+}
+
 // Lenke til produktet hos butikken, merket så salget kan spores tilbake til Scavenger.
 export function withTracking(url: string) {
   const separator = url.includes("?") ? "&" : "?";
@@ -62,6 +78,7 @@ export default function ProductCard({
   const t = useT();
   const { isSaved, toggle } = useSavedProducts();
   const saved = isSaved(p.id);
+  const discount = discountOf(p, currencyInfo);
   return (
     // Hjertet ligger ved siden av lenken (ikke inni), så et trykk på det ikke åpner butikken.
     <div style={{ position: "relative", width, flexShrink: 0 }}>
@@ -91,6 +108,7 @@ export default function ProductCard({
           {p.recommended && (
             <span style={{ ...BADGE, backgroundColor: "var(--primary)", color: "white" }}>★ {t("Anbefalt")}</span>
           )}
+          {discount && <span style={{ ...BADGE, backgroundColor: "#d92d20", color: "white" }}>-{discount.percent} %</span>}
           {isNew(p.createdAt) && <span style={BADGE}>{t("NY")}</span>}
         </div>
       </div>
@@ -102,7 +120,12 @@ export default function ProductCard({
       <p style={{ margin: 0, fontSize: 14, fontWeight: 500, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
         {p.title}
       </p>
-      <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700 }}>{priceLabel(p.price, p.currency, currencyInfo, p.localPrices)}</p>
+      <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 6 }}>
+        <span style={discount ? { color: "#d92d20" } : undefined}>{priceLabel(p.price, p.currency, currencyInfo, p.localPrices)}</span>
+        {discount && (
+          <s style={{ fontSize: 13, fontWeight: 500, opacity: 0.55 }} aria-label={`${t("Før")} ${discount.before}`}>{discount.before}</s>
+        )}
+      </p>
     </a>
     <button
       type="button"

@@ -65,6 +65,7 @@ export type FeedItem = {
   link: string;
   image: string;
   price: number;
+  compareAtPrice?: number;
   currency: string;
   category: string;
   brand: string;
@@ -121,6 +122,7 @@ function toItem(get: (keys: string[]) => string, defaultCurrency: string): FeedI
     link,
     image: /^https:\/\//i.test(image) ? image : "",
     price: price.amount,
+    compareAtPrice: price === sale ? regular.amount : undefined,
     currency: price.currency || regular.currency || defaultCurrency,
     category: get(["product_type", "google_product_category", "category", "kategori"]).split(">").pop()!.trim(),
     brand: get(["brand", "merke", "produsent"]),
@@ -249,6 +251,7 @@ export function itemsToProducts(items: FeedItem[], store: FeedStore) {
       id: `${domain}-${i.id}`,
       title: i.title,
       price: i.price,
+      compareAtPrice: i.compareAtPrice,
       currency: i.currency,
       category: i.category,
       vendor: store.display_name || i.brand || domain,

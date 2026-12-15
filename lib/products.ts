@@ -2,6 +2,7 @@
 import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { detectStyles } from "@/lib/styles";
+import { compareAt } from "@/lib/categories";
 import { ShopifyError, shopifyGraphQL } from "@/lib/shopify";
 import { fetchWooProducts, isShopifyDomain } from "@/lib/woocommerce";
 import { fetchWixProducts, isWixStore } from "@/lib/wix";
@@ -33,8 +34,12 @@ type ProductNode = {
   createdAt: string;
   featuredMedia: { preview?: { image?: { url: string } | null } | null } | null;
   options: { name: string; values: string[] }[];
-  variants: { nodes: ({ price: string } & { [country: `local_${string}`]: { price: { amount: string; currencyCode: string } } | null | undefined })[] };
+  variants: { nodes: ({ price: string; compareAtPrice?: string | null } & { [country: `local_${string}`]: LocalPricing | null | undefined })[] };
+  stock?: { nodes: { availableForSale: boolean }[] };
 };
+
+type Money = { amount: string; currencyCode: string };
+type LocalPricing = { price: Money; compareAtPrice?: Money | null };
 
 type ProductsPage = {
   shop: { currencyCode: string };
@@ -50,7 +55,9 @@ const CACHE_SECONDS = 600; // produktene hentes på nytt fra Shopify hvert 10. m
 const PRICE_COUNTRIES = ["NO", "SE", "DK", "DE", "US", "GB"];
 
 // Bare aktive, publiserte produkter (ikke utkast eller arkiverte).
-const PRODUCTS_QUERY = `
+// withStock: henter også om produktet kan kjøpes, så utsolgte produkter skjules.
+// Hvis butikken ikke gir oss det feltet, prøver vi uten (se fetchProductsForStore).
+const productsQuery = (withStock: boolean) => `
   query Products($first: Int!, $after: String) {
     shop { currencyCode }
     products(first: $first, after: $after, query: "status:active AND published_status:published") {
@@ -69,9 +76,11 @@ const PRODUCTS_QUERY = `
         variants(first: 1) {
           nodes {
             price
-            ${PRICE_COUNTRIES.map((c) => `local_${c}: contextualPricing(context: { country: ${c} }) { price { amount currencyCode } }`).join("\n            ")}
+            compareAtPrice
+            ${PRICE_COUNTRIES.map((c) => `local_${c}: contextualPricing(context: { country: ${c} }) { price { amount currencyCode } compareAtPrice { amount currencyCode } }`).join("\n            ")}
           }
         }
+        ${withStock ? "stock: variants(first: 50) { nodes { availableForSale } }" : ""}
       }
     }
   }
@@ -90,7 +99,7 @@ type RestProduct = {
   body_html: string | null;
   created_at: string;
   images: { src: string }[];
-  variants: { title: string; price: string }[];
+  variants: { title: string; price: string; compare_at_price?: string | null }[];
 };
 
 async function fetchViaRest(store: Store): Promise<{ nodes: ProductNode[]; currency: string }> {
@@ -118,7 +127,7 @@ async function fetchViaRest(store: Store): Promise<{ nodes: ProductNode[]; curre
         createdAt: p.created_at,
         featuredMedia: p.images[0] ? { preview: { image: { url: p.images[0].src } } } : null,
         options: [{ name: "Variant", values: p.variants.map((v) => v.title) }],
-        variants: { nodes: p.variants.slice(0, 1).map((v) => ({ price: v.price })) },
+        variants: { nodes: p.variants.slice(0, 1).map((v) => ({ price: v.price, compareAtPrice: v.compare_at_price })) },
       });
     }
     url = res.headers.get("link")?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
@@ -127,16 +136,23 @@ async function fetchViaRest(store: Store): Promise<{ nodes: ProductNode[]; curre
 }
 
 // { NOK: 381, SEK: 399, ... } fra butikkens egne priser per land.
-function localPrices(variant: ProductNode["variants"]["nodes"][number] | undefined): Record<string, number> | undefined {
+// compareAt = true gir førprisene (før rabatt) i stedet, bare der de er høyere enn prisen.
+function localPrices(variant: ProductNode["variants"]["nodes"][number] | undefined, compareAt = false): Record<string, number> | undefined {
   if (!variant) return undefined;
   const prices: Record<string, number> = {};
   for (const country of PRICE_COUNTRIES) {
-    const money = variant[`local_${country}`];
-    const amount = parseFloat(money?.price.amount ?? "");
-    if (money && isFinite(amount)) prices[money.price.currencyCode] = amount;
+    const local = variant[`local_${country}`];
+    if (!local) continue;
+    const price = parseFloat(local.price.amount);
+    const money = compareAt ? local.compareAtPrice : local.price;
+    const amount = parseFloat(money?.amount ?? "");
+    if (!money || !isFinite(amount)) continue;
+    if (compareAt && !(amount > price)) continue;
+    prices[money.currencyCode] = amount;
   }
   return Object.keys(prices).length ? prices : undefined;
 }
+
 
 // failed = true hvis Shopify ikke svarte ordentlig, så et tomt/halvt svar ikke mellomlagres.
 async function fetchProductsForStore(store: Store) {
@@ -153,8 +169,18 @@ async function fetchProductsForStore(store: Store) {
   let failed = false;
   try {
     let after: string | null = null;
+    let withStock = true;
     for (let page = 0; page < MAX_PAGES; page++) {
-      const data: ProductsPage = await shopifyGraphQL<ProductsPage>(store.store_domain, token, PRODUCTS_QUERY, { first: PAGE_SIZE, after });
+      let data: ProductsPage;
+      try {
+        data = await shopifyGraphQL<ProductsPage>(store.store_domain, token, productsQuery(withStock), { first: PAGE_SIZE, after });
+      } catch (err) {
+        if (!withStock) throw err;
+        // Lager-feltet kan mangle tilgang hos enkelte butikker: prøv samme side uten.
+        console.error(`Lagerstatus feilet for ${store.store_domain}, henter uten:`, err);
+        withStock = false;
+        data = await shopifyGraphQL<ProductsPage>(store.store_domain, token, productsQuery(false), { first: PAGE_SIZE, after });
+      }
       currency = data.shop.currencyCode || currency;
       nodes.push(...data.products.nodes);
       if (!data.products.pageInfo.hasNextPage) break;
@@ -176,13 +202,17 @@ async function fetchProductsForStore(store: Store) {
     }
   }
 
-  const products = nodes.map((p) => {
+  // Utsolgt = ingen varianter kan kjøpes. Uten lagerdata (stock mangler) vises produktet.
+  const products = nodes.filter((p) => !p.stock || p.stock.nodes.some((v) => v.availableForSale)).map((p) => {
     const description = p.description || "";
+    const price = parseFloat(p.variants.nodes[0]?.price ?? "0");
     return {
       id: `${store.store_domain}-${p.legacyResourceId}`,
       title: p.title,
-      price: parseFloat(p.variants.nodes[0]?.price ?? "0"),
+      price,
+      compareAtPrice: compareAt(price, p.variants.nodes[0]?.compareAtPrice),
       localPrices: localPrices(p.variants.nodes[0]),
+      localCompareAt: localPrices(p.variants.nodes[0], true),
       currency,
       category: p.productType,
       vendor: store.display_name || p.vendor,
@@ -253,7 +283,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v10"],
+  ["all-products-v11"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 

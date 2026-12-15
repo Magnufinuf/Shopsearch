@@ -4,6 +4,8 @@ export type Product = {
   price: number;
   currency: string;
   localPrices?: Record<string, number>; // butikkens egne priser i andre valutaer, f.eks. { NOK: 381 }
+  compareAtPrice?: number; // førpris når produktet er på salg (høyere enn price)
+  localCompareAt?: Record<string, number>; // førprisene i andre valutaer
   category: string;
   vendor: string;
   tags: string[];
@@ -16,6 +18,12 @@ export type Product = {
   boosted?: boolean; // Scavenger Boost: vises først, merket «Fremhevet»
   recommended?: boolean; // «Anbefalt»-merke i hjørnet (utvalgte butikker)
 };
+
+// Førpris bare når den faktisk er høyere enn prisen (ellers er det ingen rabatt).
+export function compareAt(price: number, before: number | string | null | undefined): number | undefined {
+  const n = typeof before === "string" ? parseFloat(before) : before ?? NaN;
+  return isFinite(n) && n > price && price > 0 ? n : undefined;
+}
 
 export type CategoryDef = {
   slug: string;
