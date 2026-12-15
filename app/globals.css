@@ -140,3 +140,40 @@ h1, h2, h3 {
 .sc-product-card:hover .sc-product-img {
   transform: scale(1.04);
 }
+/* «Gå til hjemmesiden» på produktkortene: vises når musepekeren er på kortet,
+   og alltid (litt mindre) på mobil der man ikke kan holde pekeren over. */
+.sc-store-link {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.sc-card:hover .sc-store-link,
+.sc-store-link:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .sc-store-link {
+    opacity: 1;
+    transform: none;
+    left: auto;
+    padding: 5px 10px;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.88);
+  }
+}
