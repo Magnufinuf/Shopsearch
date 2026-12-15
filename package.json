@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:search": "tsx tests/search/run.ts"
+    "test:search": "tsx tests/search/run.ts",
+    "test:drops": "tsx tests/drops/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

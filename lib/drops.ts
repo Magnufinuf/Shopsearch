@@ -14,7 +14,8 @@ export type Drop = {
   description: string | null;
   image: string | null;
   url: string | null;
-  releaseAt: string;
+  releaseAt: string | null; // null = «Kommer snart» uten dato
+  auto?: boolean; // funnet automatisk i produktdataene
   subscribed?: boolean;
 };
 
@@ -25,8 +26,9 @@ type DropRow = {
   description: string | null;
   image_url: string | null;
   url: string | null;
-  release_at: string;
+  release_at: string | null;
   notified_at?: string | null;
+  source_key?: string | null;
 };
 
 // Hvor lenge en sluppet drop vises som «Ute nå».
@@ -37,10 +39,11 @@ const DAY = 24 * 60 * 60 * 1000;
 export async function listDrops(opts: { store?: string; userId?: string | null } = {}): Promise<Drop[]> {
   let q = supabase
     .from("drops")
-    .select("id, store_domain, title, description, image_url, url, release_at")
-    .gte("release_at", new Date(Date.now() - RELEASED_DAYS * DAY).toISOString())
-    .order("release_at", { ascending: true })
-    .limit(50);
+    .select("id, store_domain, title, description, image_url, url, release_at, source_key")
+    .or(`release_at.is.null,release_at.gte.${new Date(Date.now() - RELEASED_DAYS * DAY).toISOString()}`)
+    .eq("hidden", false)
+    .order("release_at", { ascending: true, nullsFirst: false })
+    .limit(60);
   if (opts.store) q = q.eq("store_domain", opts.store);
   const { data, error } = await q;
   if (error || !data?.length) return [];
@@ -76,6 +79,7 @@ export async function listDrops(opts: { store?: string; userId?: string | null }
       image: r.image_url,
       url: r.url,
       releaseAt: r.release_at,
+      ...(r.source_key ? { auto: true } : {}),
       ...(opts.userId ? { subscribed: subscribed.has(r.id) } : {}),
     }));
 }
@@ -133,4 +137,63 @@ export async function sendDueDropAlerts(): Promise<number> {
     }
   }
   return sent;
+}
+
+type SyncProduct = {
+  id: string;
+  title: string;
+  image: string;
+  url: string;
+  storeDomain?: string;
+  drop?: { label: string; releaseAt?: string; comingSoon: boolean };
+};
+
+// Holder drops funnet i produktdataene i takt med butikkene. Kjøres hver gang produktene hentes (ca. hvert 10. minutt,
+// og med en gang en Shopify-butikk endrer et produkt):
+// - kommende drop i produktdataene  -> lagres (med nedtelling hvis butikken har skrevet dato)
+// - produktet kan nå kjøpes          -> dropen er sluppet (release_at = nå), og varslene sendes
+// - produktet er fjernet før slippet -> dropen slettes
+export async function syncAutoDrops(products: SyncProduct[]): Promise<void> {
+  const now = new Date();
+  const byKey = new Map(products.filter((p) => p.storeDomain).map((p) => [`product:${p.id}`, p]));
+  const { data, error } = await supabase
+    .from("drops")
+    .select("id, source_key, title, image_url, url, release_at")
+    .not("source_key", "is", null)
+    .or(`release_at.is.null,release_at.gt.${now.toISOString()}`);
+  if (error) return; // tabellen finnes ikke ennå (supabase/drops.sql)
+  const existing = new Map((data || []).map((r) => [r.source_key as string, r]));
+
+  const inserts: Record<string, unknown>[] = [];
+  for (const [key, p] of byKey) {
+    if (!p.drop?.comingSoon || existing.has(key)) continue;
+    inserts.push({
+      source_key: key,
+      store_domain: p.storeDomain,
+      title: p.title.slice(0, 80),
+      image_url: p.image || null,
+      url: /^https:\/\//.test(p.url) ? p.url : null,
+      release_at: p.drop.releaseAt || null,
+    });
+  }
+  if (inserts.length) {
+    // ignoreDuplicates: allerede sluppede drops (ikke i «existing») skal ikke opprettes på nytt.
+    await supabase.from("drops").upsert(inserts, { onConflict: "source_key", ignoreDuplicates: true });
+  }
+
+  for (const [key, row] of existing) {
+    const p = byKey.get(key);
+    if (!p) {
+      await supabase.from("drops").delete().eq("id", row.id);
+    } else if (!p.drop?.comingSoon) {
+      await supabase.from("drops").update({ release_at: now.toISOString() }).eq("id", row.id);
+    } else {
+      const update: Record<string, unknown> = {};
+      const release = p.drop.releaseAt || null;
+      if (release && release !== row.release_at) update.release_at = release;
+      if (p.title.slice(0, 80) !== row.title) update.title = p.title.slice(0, 80);
+      if ((p.image || null) !== row.image_url) update.image_url = p.image || null;
+      if (Object.keys(update).length) await supabase.from("drops").update(update).eq("id", row.id);
+    }
+  }
 }

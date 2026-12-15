@@ -14,9 +14,9 @@ export async function GET() {
   if (!shop) return notLoggedIn();
   const { data, error } = await supabase
     .from("drops")
-    .select("id, title, description, image_url, url, release_at, drop_alerts(count)")
+    .select("id, title, description, image_url, url, release_at, source_key, hidden, drop_alerts(count)")
     .eq("store_domain", shop)
-    .order("release_at", { ascending: false })
+    .order("release_at", { ascending: false, nullsFirst: true })
     .limit(50);
   if (error) return NextResponse.json({ ready: !missingTable(error.message), drops: [], error: error.message });
   return NextResponse.json({
@@ -28,6 +28,8 @@ export async function GET() {
       image: d.image_url,
       url: d.url,
       releaseAt: d.release_at,
+      auto: !!d.source_key,
+      hidden: !!d.hidden,
       alerts: (d.drop_alerts as { count: number }[] | null)?.[0]?.count ?? 0,
     })),
   });
@@ -52,6 +54,7 @@ export async function POST(request: Request) {
     .from("drops")
     .select("id", { count: "exact", head: true })
     .eq("store_domain", shop)
+    .is("source_key", null)
     .gt("release_at", new Date().toISOString());
   if ((count ?? 0) >= MAX_UPCOMING) return NextResponse.json({ error: `Du kan ha maks ${MAX_UPCOMING} kommende drops.` }, { status: 400 });
 
@@ -86,7 +89,12 @@ export async function DELETE(request: Request) {
   if (!shop) return notLoggedIn();
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "Ugyldig drop." }, { status: 400 });
-  const { error } = await supabase.from("drops").delete().eq("id", id).eq("store_domain", shop);
+  // Automatiske drops skjules i stedet for å slettes, ellers ville de blitt funnet igjen ved neste henting.
+  const { data: row } = await supabase.from("drops").select("source_key").eq("id", id).eq("store_domain", shop).maybeSingle();
+  if (!row) return NextResponse.json({ error: "Fant ikke dropen." }, { status: 404 });
+  const { error } = row.source_key
+    ? await supabase.from("drops").update({ hidden: true }).eq("id", id)
+    : await supabase.from("drops").delete().eq("id", id);
   if (error) return NextResponse.json({ error: "Kunne ikke slette." }, { status: 500 });
   return NextResponse.json({ success: true });
 }

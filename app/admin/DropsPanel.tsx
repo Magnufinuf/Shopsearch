@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type AdminDrop = { id: number; title: string; description: string | null; image: string | null; url: string | null; releaseAt: string; alerts: number };
+type AdminDrop = { id: number; title: string; description: string | null; image: string | null; url: string | null; releaseAt: string | null; auto?: boolean; hidden?: boolean; alerts: number };
 
 const input: React.CSSProperties = {
   width: "100%",
@@ -63,7 +63,7 @@ export default function DropsPanel() {
   }
 
   async function remove(id: number) {
-    if (!confirm("Slette denne dropen?")) return;
+    if (!confirm("Fjerne denne dropen fra Scavenger?")) return;
     await fetch(`/api/admin/drops?id=${id}`, { method: "DELETE" });
     load();
   }
@@ -75,13 +75,14 @@ export default function DropsPanel() {
       <h2 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 6 }}>Drops</h2>
       <p style={{ opacity: 0.75, margin: "0 0 14px", fontSize: 14 }}>
         Har du et slipp på vei? Legg det inn her. Det vises med nedtelling på Scavenger, og alle som trykker «Varsle meg» får e-post når det slippes.
+        Vi finner også drops automatisk: legg ut produktet med «kommer snart», «drop» eller en tagg som drop-2 (gjerne med dato i teksten), så dukker det opp her av seg selv.
       </p>
       {!ready && <p style={{ fontSize: 14, opacity: 0.7 }}>Drops er ikke slått på ennå.</p>}
 
       {drops.length > 0 && (
         <div style={{ marginBottom: 14 }}>
-          {drops.map((d) => {
-            const upcoming = new Date(d.releaseAt).getTime() > now;
+          {drops.filter((d) => !d.hidden).map((d) => {
+            const upcoming = !d.releaseAt || new Date(d.releaseAt).getTime() > now;
             return (
               <div key={d.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderTop: "1px solid var(--border)" }}>
                 {d.image && (
@@ -91,11 +92,12 @@ export default function DropsPanel() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.title}</p>
                   <p style={{ margin: 0, fontSize: 12, opacity: 0.65 }}>
-                    {upcoming ? fmt(d.releaseAt) : `Sluppet ${fmt(d.releaseAt)}`} · {d.alerts} vil ha varsel
+                    {!d.releaseAt ? "Kommer snart (ingen dato)" : upcoming ? fmt(d.releaseAt) : `Sluppet ${fmt(d.releaseAt)}`} · {d.alerts} vil ha varsel
+                    {d.auto && " · funnet automatisk"}
                   </p>
                 </div>
-                <button onClick={() => remove(d.id)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 13, cursor: "pointer" }}>
-                  Slett
+                <button onClick={() => remove(d.id)} title={d.auto ? "Skjul fra Scavenger" : undefined} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 13, cursor: "pointer" }}>
+                  {d.auto ? "Skjul" : "Slett"}
                 </button>
               </div>
             );

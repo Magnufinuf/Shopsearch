@@ -62,7 +62,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
   const shown = useMemo(() => {
     let list = products;
     if (query.trim()) list = smartSearch(products, parseSmartQuery(query, vocab), priceOf).hits;
-    if (dropFilter) list = list.filter((p) => dropLabel(p.tags) === dropFilter);
+    if (dropFilter) list = list.filter((p) => (p.drop?.label || dropLabel(p.tags)) === dropFilter);
     if (sort === "salg") list = list.filter((p) => discountOf(p, currencyInfo));
     const sorted = [...list];
     if (sort === "nyeste") sorted.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -74,7 +74,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
   }, [products, query, sort, currencyInfo, vocab, dropFilter]);
   // Drops butikken har merket produktene med (taggen «drop-1» osv.), nyeste først.
   const dropNames = useMemo(
-    () => Array.from(new Set(products.map((p) => dropLabel(p.tags)).filter((d): d is string => !!d))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
+    () => Array.from(new Set(products.map((p) => p.drop?.label || dropLabel(p.tags)).filter((d): d is string => !!d))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
     [products]
   );
 
@@ -184,7 +184,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
             ))}
             {dropNames.map((d) => (
               <button key={d} type="button" onClick={() => setDropFilter(dropFilter === d ? null : d)} aria-pressed={dropFilter === d} style={chip(dropFilter === d)}>
-                {d}
+                {t(d)}
               </button>
             ))}
           </div>
