@@ -6,6 +6,8 @@ import Link from "next/link";
 import { fetchSession } from "@/lib/session-client";
 import StatsPanel from "./StatsPanel";
 import SalesPanel from "./SalesPanel";
+import DropsPanel from "./DropsPanel";
+import { storePath } from "@/lib/store-slug";
 
 type Product = {
   id: string;
@@ -195,6 +197,10 @@ function AdminContent() {
             <Link href="/admin/innstillinger" style={{ color: "var(--primary)", opacity: 1 }}>
               Butikkinnstillinger
             </Link>
+            {" · "}
+            <Link href={storePath(domain)} style={{ color: "var(--primary)", opacity: 1 }}>
+              Se butikksiden din
+            </Link>
           </p>
         </div>
         {isFree && (
@@ -271,6 +277,8 @@ function AdminContent() {
               </Link>
             </div>
           </Panel>
+
+          <DropsPanel />
 
           {boost?.supported && (boost.active || boost.forSale) && (
             <Panel title="Scavenger Boost">

@@ -45,6 +45,10 @@ export default function PersonvernPage() {
         én gang om dagen og sender deg en e-post hvis et lagret produkt har blitt billigere (prisvarsel). Du kan skru av
         prisvarsel og andre e-postvarsler under Innstillinger.
       </p>
+      <p>
+        Trykker du «Varsle meg» på en drop, lagrer vi at du vil ha varsel om akkurat den dropen. Når den slippes, sender vi
+        deg én e-post. Du kan trykke på knappen igjen for å angre før dropen slippes.
+      </p>
 
       <H2>Når du kontakter oss</H2>
       <p>

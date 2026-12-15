@@ -6,6 +6,8 @@ import { useT } from "@/lib/i18n";
 import { Product } from "@/lib/categories";
 import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-search";
 import ProductCard, { discountOf, withTracking } from "../../components/ProductCard";
+import { DropsRow } from "../../components/DropCard";
+import { dropLabel } from "@/lib/drop-tags";
 
 export type StoreAdvert = { id: number; caption: string | null; media_url: string; media_type: string | null };
 type StoreProduct = Product & { createdAt?: string };
@@ -40,6 +42,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("anbefalt");
   const [tab, setTab] = useState<"produkter" | "annonser">("produkter");
+  const [dropFilter, setDropFilter] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/products")
@@ -59,6 +62,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
   const shown = useMemo(() => {
     let list = products;
     if (query.trim()) list = smartSearch(products, parseSmartQuery(query, vocab), priceOf).hits;
+    if (dropFilter) list = list.filter((p) => dropLabel(p.tags) === dropFilter);
     if (sort === "salg") list = list.filter((p) => discountOf(p, currencyInfo));
     const sorted = [...list];
     if (sort === "nyeste") sorted.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
@@ -67,7 +71,12 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
     if (sort === "salg") sorted.sort((a, b) => (discountOf(b, currencyInfo)?.percent || 0) - (discountOf(a, currencyInfo)?.percent || 0));
     return sorted;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, query, sort, currencyInfo, vocab]);
+  }, [products, query, sort, currencyInfo, vocab, dropFilter]);
+  // Drops butikken har merket produktene med (taggen «drop-1» osv.), nyeste først.
+  const dropNames = useMemo(
+    () => Array.from(new Set(products.map((p) => dropLabel(p.tags)).filter((d): d is string => !!d))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
+    [products]
+  );
 
   const onSale = products.some((p) => discountOf(p, currencyInfo));
   const website = products[0]?.url ? new URL(products[0].url).origin : `https://${store.domain}`;
@@ -99,6 +108,8 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
             </a>
           </div>
         </header>
+
+        <DropsRow store={store.domain} />
 
         {/* To faner som på en profil: produktene vises med en gang, annonsene ett trykk unna. */}
         <div role="tablist" style={{ display: "flex", borderBottom: "1px solid var(--border)" }}>
@@ -169,6 +180,11 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
             {SORTS.filter((s) => s.key !== "salg" || onSale).map((s) => (
               <button key={s.key} type="button" onClick={() => setSort(s.key)} style={chip(sort === s.key)}>
                 {t(s.label)}
+              </button>
+            ))}
+            {dropNames.map((d) => (
+              <button key={d} type="button" onClick={() => setDropFilter(dropFilter === d ? null : d)} aria-pressed={dropFilter === d} style={chip(dropFilter === d)}>
+                {d}
               </button>
             ))}
           </div>
