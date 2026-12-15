@@ -46,7 +46,7 @@ function AdminContent() {
   const [freePeriod, setFreePeriod] = useState<{ free: boolean; freeUntil: string | null; forever?: boolean } | null>(null);
   const [approved, setApproved] = useState(true);
   const searchParams = useSearchParams();
-  const [boost, setBoost] = useState<{ supported: boolean; active: boolean; until: string | null; canceling: boolean; free?: boolean } | null>(null);
+  const [boost, setBoost] = useState<{ supported: boolean; active: boolean; until: string | null; canceling: boolean; free?: boolean; forSale?: boolean } | null>(null);
   const [boostBusy, setBoostBusy] = useState(false);
   const [boostError, setBoostError] = useState("");
 
@@ -272,7 +272,7 @@ function AdminContent() {
             </div>
           </Panel>
 
-          {boost?.supported && (
+          {boost?.supported && (boost.active || boost.forSale) && (
             <Panel title="Scavenger Boost">
               {boost.active ? (
                 <>
