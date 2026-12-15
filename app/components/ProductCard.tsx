@@ -114,7 +114,7 @@ export default function ProductCard({
         {p.image && <img className="sc-product-img" src={p.image} alt={p.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
         <div style={{ position: "absolute", top: 8, left: 8, right: 48, display: "flex", flexWrap: "wrap", gap: 4 }}>
           {p.recommended && (
-            <span style={{ ...BADGE, backgroundColor: "var(--primary)", color: "white" }}>★ {t("Anbefalt")}</span>
+            <span title={t("Valgt av Scavenger. Butikken har ikke betalt for merket.")} style={{ ...BADGE, backgroundColor: "var(--primary)", color: "white" }}>★ {t("Anbefalt")}</span>
           )}
           {discount && <span style={{ ...BADGE, backgroundColor: "#d92d20", color: "white" }}>-{discount.percent} %</span>}
           {drop && <span style={{ ...BADGE, backgroundColor: "#111", color: "white" }}>{drop.toUpperCase()}</span>}
@@ -123,7 +123,7 @@ export default function ProductCard({
       </div>
       <p style={{ margin: 0, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {/* Betalt plassering (Scavenger Boost) må merkes, jf. markedsføringsloven. */}
-        {p.boosted && <span style={{ color: "var(--primary)" }}>{t("Fremhevet")} · </span>}
+        {p.boosted && <span title={t("Vises høyere opp. Se «Slik sorterer vi» i vilkårene.")} style={{ color: "var(--primary)" }}>{t("Fremhevet")} · </span>}
         <span style={{ opacity: 0.55 }}>{p.vendor}</span>
       </p>
       <p style={{ margin: 0, fontSize: 14, fontWeight: 500, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>

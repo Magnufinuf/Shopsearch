@@ -4,6 +4,36 @@
 import { TasteProduct, loadTaste, productFeatures, saveTaste, scoreFeatures } from "./taste";
 
 const VIEWED_KEY = "scavenger_viewed";
+// Samtykke: «For deg» lagrer hva du trykker på i nettleseren, og det krever et ja først (ekomloven § 3-15).
+const CHOICE_KEY = "scavenger_for_you";
+const CHOICE_EVENT = "scavenger-for-you";
+
+export type ForYouChoice = "on" | "off" | null;
+
+export function forYouChoice(): ForYouChoice {
+  try {
+    const v = localStorage.getItem(CHOICE_KEY);
+    return v === "on" || v === "off" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+// Sier man nei (eller skrur av), slettes det som er lagret om hva man har trykket på.
+export function setForYouChoice(on: boolean) {
+  try {
+    localStorage.setItem(CHOICE_KEY, on ? "on" : "off");
+    if (!on) localStorage.removeItem(VIEWED_KEY);
+    window.dispatchEvent(new Event(CHOICE_EVENT));
+  } catch {
+    // ignorer
+  }
+}
+
+export function onForYouChoice(listener: () => void): () => void {
+  window.addEventListener(CHOICE_EVENT, listener);
+  return () => window.removeEventListener(CHOICE_EVENT, listener);
+}
 const MAX_VIEWED = 50;
 const CLICK_DELTA = 0.5;
 const SAVE_DELTA = 1;
@@ -38,6 +68,7 @@ function readViewed(): string[] {
 
 // Kalles når noen trykker på et produkt (click) eller lagrer det med hjertet (save).
 export function recordInterest(p: AnyProduct, kind: "click" | "save") {
+  if (forYouChoice() !== "on") return;
   try {
     const taste = loadTaste();
     const delta = kind === "save" ? SAVE_DELTA : CLICK_DELTA;
@@ -56,6 +87,7 @@ export function recordInterest(p: AnyProduct, kind: "click" | "save") {
 // Produktene som passer best med smaken. Tom liste hvis vi ikke vet noe ennå.
 // Produkter man nettopp har sett på kommer bak lignende produkter man ikke har sett.
 export function recommend<T extends AnyProduct>(catalog: T[], limit: number): T[] {
+  if (forYouChoice() !== "on") return [];
   const { weights } = loadTaste();
   if (Object.keys(weights).length === 0) return [];
   const viewed = new Set(readViewed());

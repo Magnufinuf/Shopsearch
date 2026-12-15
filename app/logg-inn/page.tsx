@@ -139,7 +139,9 @@ export default function LoggInn() {
               {loading ? t("Sender...") : t("Send meg en kode")}
             </button>
             <p style={{ margin: 0, fontSize: 12, opacity: 0.6, textAlign: "center" }}>
-              {t("Ingen passord. Du får en kode på e-post. Er du ny, lages kontoen automatisk.")}
+              {t("Ingen passord. Du får en kode på e-post. Er du ny, lages kontoen automatisk.")}{" "}
+              {t("Ved å fortsette godtar du")} <Link href="/vilkar" style={{ color: "var(--primary)" }}>{t("vilkårene")}</Link>{" "}
+              {t("og bekrefter at du er minst 13 år. Se")} <Link href="/personvern" style={{ color: "var(--primary)" }}>{t("personvern")}</Link>.
             </p>
           </form>
         ) : (

@@ -12,6 +12,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { recommend } from "@/lib/for-you";
 import { DropsRow } from "./components/DropCard";
+import ForYouConsent, { useForYouChoice } from "./components/ForYouConsent";
 import ProductCard from "./components/ProductCard";
 import InstallPrompt from "./components/InstallPrompt";
 import SearchSuggestions from "./components/SearchSuggestions";
@@ -459,6 +460,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
   const t = useT();
   const router = useRouter();
   const [exploreCount, setExploreCount] = useState(EXPLORE_PAGE);
+  const forYouChoice = useForYouChoice();
   // Ny tilfeldig rekkefølge hver gang produktene lastes, ikke ved hver oppdatering av siden.
   const mixed = useMemo(() => (catalog ? shuffled(catalog) : []), [catalog]);
   if (catalog === null) return <p style={{ opacity: 0.5 }}>{t("Laster produkter...")}</p>;
@@ -476,7 +478,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
   // Scavenger Boost: butikker som betaler for det, vises først (merket «Fremhevet»).
   const featured = take(mixed.filter((p) => p.boosted));
   // Lignende produkter som det du har trykket på og lagret (lagret i nettleseren).
-  const forYou = take(recommend(catalog, 24));
+  const forYou = forYouChoice === "on" ? take(recommend(catalog, 24)) : [];
   const newest = take([...catalog].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
   const cheap = take(mixed.filter((p) => priceOf(p) <= 500));
   // Stiler med minst to nye produkter, de største først.
@@ -491,6 +493,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
     <div style={{ display: "flex", flexDirection: "column", gap: 32, width: "100%", marginTop: 8 }}>
       {featured.length >= 1 && <ProductRow title={t("Fremhevet")} products={featured} currencyInfo={currencyInfo} />}
       <DropsRow title={t("Kommende drops")} />
+      {forYouChoice === null && <ForYouConsent />}
       {forYou.length >= 2 && <ProductRow title={t("For deg")} products={forYou} currencyInfo={currencyInfo} onMore={() => router.push("/for-deg")} />}
       {newest.length >= 2 && <ProductRow title={t("Nytt nå")} products={newest} currencyInfo={currencyInfo} />}
       {cheap.length >= 2 && <ProductRow title={t("Under 500 kr")} products={cheap} currencyInfo={currencyInfo} onMore={() => onSearch("under 500")} />}

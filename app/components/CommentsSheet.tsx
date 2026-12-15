@@ -1,5 +1,6 @@
 "use client";
 
+import ReportButton from "./ReportButton";
 import { useEffect, useRef, useState } from "react";
 import { fetchUser } from "@/lib/user-client";
 import { CloseIcon } from "./Icons";
@@ -176,6 +177,7 @@ export default function CommentsSheet({
                   <p style={{ margin: 0, display: "flex", alignItems: "baseline", gap: 8 }}>
                     <strong style={{ fontSize: 15, fontWeight: 700 }}>{c.username}</strong>
                     <span style={{ fontSize: 12, opacity: 0.5 }}>{timeAgo(c.createdAt, t, lang)}</span>
+                    {!c.canDelete && <ReportButton kind="kommentar" target={c.id} link={`/adverts?annonse=${advertId}`} label="⚑" style={{ fontSize: 11, opacity: 0.3 }} />}
                   </p>
                   <p style={{ margin: "2px 0 0", fontSize: 15, lineHeight: 1.4, wordBreak: "break-word", whiteSpace: "pre-wrap" }}>
                     <CommentText text={c.text} />
