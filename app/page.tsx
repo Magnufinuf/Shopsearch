@@ -6,6 +6,7 @@ import { STYLES } from "@/lib/styles";
 import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-search";
 import { AiFilters, aiSearch, fetchAiFilters, fetchImageFilters, matchesAiFilters, shrinkImage } from "@/lib/ai-search";
 import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
+import { logSearch } from "@/lib/search-log";
 import { useLang, useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { recommend } from "@/lib/for-you";
@@ -145,6 +146,7 @@ export default function Home() {
     }
     setAiSummary(ai.summary || null);
     setResults(hits);
+    logSearch("", hits.length, "bilde", lang);
     setLoading(false);
   }
 
@@ -184,6 +186,7 @@ export default function Home() {
       if (hits.length > 0) {
         setAiSummary(ai.summary);
         setResults(hits);
+        logSearch(query, hits.length, "ai", lang);
         setLoading(false);
         return;
       }
@@ -197,6 +200,7 @@ export default function Home() {
 
     setAiSummary(hits.length > 0 && summary ? summary : null);
     setResults(hits);
+    logSearch(query, hits.length, exact ? "smart" : "naermeste", lang);
     setLoading(false);
   }
 

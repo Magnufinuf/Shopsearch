@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/admin", "/min-side", "/innstillinger", "/innboks", "/logg-inn", "/logg-inn-bedrift", "/registrer", "/installer"],
+      disallow: ["/api/", "/admin", "/min-side", "/innstillinger", "/innboks", "/sokestatistikk", "/logg-inn", "/logg-inn-bedrift", "/registrer", "/installer"],
     },
     sitemap: `${APP_URL}/sitemap.xml`,
   };
