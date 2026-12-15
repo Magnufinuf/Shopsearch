@@ -6,6 +6,8 @@ import { useSavedProducts } from "@/lib/saved-products";
 import { HeartIcon } from "./Icons";
 import { useT } from "@/lib/i18n";
 import { recordInterest } from "@/lib/for-you";
+import Link from "next/link";
+import { storePath } from "@/lib/store-slug";
 
 export type CardProduct = {
   id: string;
@@ -69,11 +71,13 @@ export default function ProductCard({
   currencyInfo,
   width,
   source = "sok",
+  hideStoreLink = false,
 }: {
   p: CardProduct;
   currencyInfo: CurrencyInfo | null;
   width?: number;
   source?: ClickSource;
+  hideStoreLink?: boolean; // på butikkens egen side
 }) {
   const t = useT();
   const { isSaved, toggle } = useSavedProducts();
@@ -81,7 +85,7 @@ export default function ProductCard({
   const discount = discountOf(p, currencyInfo);
   return (
     // Hjertet ligger ved siden av lenken (ikke inni), så et trykk på det ikke åpner butikken.
-    <div style={{ position: "relative", width, flexShrink: 0 }}>
+    <div className="sc-card" style={{ position: "relative", width, flexShrink: 0 }}>
     <a
       href={withTracking(p.url)}
       // Teller besøket for butikkens statistikk (Administrasjon).
@@ -164,6 +168,15 @@ export default function ProductCard({
     >
       <HeartIcon size={18} filled={saved} strokeWidth={2} />
     </button>
+    {/* Til butikkens hjemmeside på Scavenger. Ligger utenfor lenken til produktet (ingen lenke i lenke),
+        oppå bildet: samme størrelse som bildet, så knappen havner nederst i bildet. */}
+    {p.storeDomain && !hideStoreLink && (
+      <div style={{ position: "absolute", top: 0, left: 0, width: "100%", aspectRatio: "4 / 5", pointerEvents: "none" }}>
+        <Link href={storePath(p.storeDomain)} className="sc-store-link" style={{ pointerEvents: "auto" }}>
+          {t("Gå til hjemmesiden")} →
+        </Link>
+      </div>
+    )}
     </div>
   );
 }
