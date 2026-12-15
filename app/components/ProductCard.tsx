@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n";
 import { recordInterest } from "@/lib/for-you";
 import Link from "next/link";
 import { storePath } from "@/lib/store-slug";
+import { dropLabel } from "@/lib/drop-tags";
 
 export type CardProduct = {
   id: string;
@@ -25,6 +26,7 @@ export type CardProduct = {
   createdAt?: string;
   boosted?: boolean;
   recommended?: boolean;
+  tags?: string[];
 };
 
 const NEW_DAYS = 14;
@@ -83,6 +85,7 @@ export default function ProductCard({
   const { isSaved, toggle } = useSavedProducts();
   const saved = isSaved(p.id);
   const discount = discountOf(p, currencyInfo);
+  const drop = dropLabel(p.tags);
   return (
     // Hjertet ligger ved siden av lenken (ikke inni), så et trykk på det ikke åpner butikken.
     <div className="sc-card" style={{ position: "relative", width, flexShrink: 0 }}>
@@ -113,6 +116,7 @@ export default function ProductCard({
             <span style={{ ...BADGE, backgroundColor: "var(--primary)", color: "white" }}>★ {t("Anbefalt")}</span>
           )}
           {discount && <span style={{ ...BADGE, backgroundColor: "#d92d20", color: "white" }}>-{discount.percent} %</span>}
+          {drop && <span style={{ ...BADGE, backgroundColor: "#111", color: "white" }}>{drop.toUpperCase()}</span>}
           {isNew(p.createdAt) && <span style={BADGE}>{t("NY")}</span>}
         </div>
       </div>

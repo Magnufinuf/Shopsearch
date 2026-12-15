@@ -4,6 +4,7 @@ import { getAllProducts } from "@/lib/products";
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { APP_URL } from "@/lib/app-url";
 import { formatPrice } from "@/lib/currency";
+import { sendDueDropAlerts } from "@/lib/drops";
 import { findDrops, type CurrentProduct, type PriceDrop, type SavedRow } from "@/lib/price-alerts";
 
 // Kjøres daglig av Vercel Cron (se vercel.json). Sender e-post når lagrede produkter har blitt billigere.
@@ -79,6 +80,12 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Ikke tilgang." }, { status: 401 });
   }
 
+  // Reserve for drop-varsler (vanligvis sendes de når noen er innom siden etter slippet).
+  const dropEmails = await sendDueDropAlerts().catch((err) => {
+    console.error("Drop-varsler feilet:", err);
+    return 0;
+  });
+
   try {
     const rows = await loadSavedRows();
     const products = (await getAllProducts()) as CurrentProduct[];
@@ -107,7 +114,7 @@ export async function GET(request: Request) {
       );
     }
 
-    return NextResponse.json({ checked: rows.length, drops, emailsSent });
+    return NextResponse.json({ checked: rows.length, drops, emailsSent, dropEmails });
   } catch (err) {
     console.error("Prisvarsel feilet:", err);
     return NextResponse.json({ error: "Prisvarsel feilet." }, { status: 500 });
