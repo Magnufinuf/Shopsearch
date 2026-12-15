@@ -37,6 +37,7 @@ export const EN_SEARCH: Record<string, string> = {
   "På salg": "On sale",
   "Butikken har ingen produkter på Scavenger akkurat nå.": "This store has no products on Scavenger right now.",
   "Se annonsen": "See the ad",
+  "Ingen annonser ennå.": "No ads yet.",
   "Søkeforslag": "Suggestions",
   "Produkter": "Products",
 

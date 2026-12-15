@@ -39,6 +39,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
   const [currencyInfo, setCurrencyInfo] = useState<CurrencyInfo | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("anbefalt");
+  const [tab, setTab] = useState<"produkter" | "annonser">("produkter");
 
   useEffect(() => {
     fetch("/api/products")
@@ -99,27 +100,63 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
           </div>
         </header>
 
-        {adverts.length > 0 && (
-          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{t("Annonser")}</h2>
-            <div style={{ display: "flex", gap: 10, overflowX: "auto", margin: "0 -16px", padding: "0 16px 4px" }}>
-              {adverts.map((a) => (
-                <Link key={a.id} href={`/adverts?annonse=${a.id}`} style={{ position: "relative", flexShrink: 0, width: 120, aspectRatio: "9 / 16", borderRadius: 12, overflow: "hidden", backgroundColor: "#111" }} aria-label={a.caption || t("Se annonsen")}>
-                  {a.media_type === "video" ? (
-                    <video src={`${a.media_url}#t=0.1`} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.media_url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  )}
-                  {a.media_type === "video" && <span style={{ position: "absolute", top: 6, right: 8, color: "white", fontSize: 14, textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>▶</span>}
-                </Link>
-              ))}
-            </div>
+        {/* To faner som på en profil: produktene vises med en gang, annonsene ett trykk unna. */}
+        <div role="tablist" style={{ display: "flex", borderBottom: "1px solid var(--border)" }}>
+          {(["produkter", "annonser"] as const).map((key) => {
+            const active = tab === key;
+            const count = key === "produkter" ? products.length : adverts.length;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(key)}
+                style={{
+                  flex: 1,
+                  padding: "12px 8px",
+                  background: "none",
+                  border: "none",
+                  borderBottom: `2px solid ${active ? "var(--foreground)" : "transparent"}`,
+                  marginBottom: -1,
+                  color: "var(--foreground)",
+                  opacity: active ? 1 : 0.55,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {key === "produkter" ? t("Produkter") : t("Annonser")}
+                {!loading || key === "annonser" ? ` (${count})` : ""}
+              </button>
+            );
+          })}
+        </div>
+
+        {tab === "annonser" && (
+          <section role="tabpanel">
+            {adverts.length === 0 ? (
+              <p style={{ opacity: 0.6 }}>{t("Ingen annonser ennå.")}</p>
+            ) : (
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                {adverts.map((a) => (
+                  <Link key={a.id} href={`/adverts?annonse=${a.id}`} style={{ position: "relative", aspectRatio: "9 / 16", borderRadius: 12, overflow: "hidden", backgroundColor: "#111" }} aria-label={a.caption || t("Se annonsen")}>
+                    {a.media_type === "video" ? (
+                      <video src={`${a.media_url}#t=0.1`} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={a.media_url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    )}
+                    {a.media_type === "video" && <span style={{ position: "absolute", top: 6, right: 8, color: "white", fontSize: 14, textShadow: "0 1px 3px rgba(0,0,0,.6)" }}>▶</span>}
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
-        <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{t("Produkter")}</h2>
+        {tab === "produkter" && (
+        <section role="tabpanel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <input
             type="search"
             value={query}
@@ -144,6 +181,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
             ))}
           </div>
         </section>
+        )}
       </main>
     </div>
   );
