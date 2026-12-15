@@ -18,15 +18,23 @@ const SYSTEM = `Du tolker søk i Scavenger, en norsk søkemotor for klær og til
 Gjør søket om til filtre. Folk skriver ofte uformelt, med slang og skrivefeil.
 
 Regler:
-- keywords: ord som kan stå i produkttittelen eller taggene. Et produkt vises hvis det inneholder MINST ETT av ordene,
-  så ALLE ordene må bety det brukeren ba om. Ta med norske og engelske varianter og skrivemåter av det samme.
+Produktene har mest engelske titler (f.eks. "Bracelet", "Necklace", "Controller", "Hoodie"), så ta alltid med engelske ord.
+
+- keywords: HVA SLAGS produkt (produkttyper), f.eks. ["armbånd", "bracelet"] eller ["kontroller", "controller", "konsoll", "console"].
+  Et produkt vises hvis det er MINST ÉN av typene, så alle ordene må være typer brukeren ville vært fornøyd med.
+  Ikke legg merker, materialer, farger eller detaljer her – de hører hjemme i required.
   Vær like spesifikk som søket – aldri bredere:
   - "genser" -> ["genser", "sweater", "hoodie", "strikk", "sweatshirt"] (generelt ord, så like typer er greit)
   - "full zip"/"full zipp" -> ["full zip", "fullzip", "zip hoodie", "zip-up", "zip jakke", "glidelås"]
     (IKKE "hoodie", "sweatshirt" eller "zip" alene – da kommer hoodies uten glidelås og quarter-zip med)
   - "quarter zip" -> ["quarter zip", "half zip", "halfzip", "1/4 zip"]
-  Spør brukeren etter en detalj (glidelås, hette, v-hals, et merke, et materiale), må hvert ord inneholde den detaljen.
-  Ved vage ønsker ("noe varmt") velg konkrete typer. Tom liste hvis søket bare er en stil, farge eller pris.
+  Ved vage ønsker ("noe varmt") velg konkrete typer. Tom liste hvis søket bare er et merke, en stil, farge eller pris.
+- required: det produktet MÅ ha i tillegg: merke, modell, butikk, materiale, motiv eller detalj brukeren ba om.
+  Produktet må ha minst ett av ordene. Ta med varianter: "playstation" -> ["playstation", "ps5", "ps4", "dualsense"],
+  "med steiner" -> ["gemstone", "stone", "stones", "crystal", "quartz", "stein"], "porsche" -> ["porsche"].
+  Tom liste hvis brukeren ikke krevde noe slikt. Søk på bare et merke/en butikk ("skarvet", "xbox"): keywords tom, merket i required.
+  Eksempel: "gave til broren min som elsker playstation" -> keywords ["kontroller", "controller", "konsoll", "console", "spill", "headset"],
+  required ["playstation", "ps5", "ps4", "dualsense"].
 - colors: farger på norsk og engelsk (f.eks. ["svart", "black"]).
 - category: bare når søket tydelig gjelder en hel kategori, ellers null. Én av ${CATEGORIES.map((c) => `"${c.slug}"`).join(", ")}, eller null.
 - styles: én eller flere av ${STYLES.map((s) => `"${s.slug}" (${s.label})`).join(", ")}. "Sossete"/"preppy" = "soss".
@@ -44,6 +52,7 @@ const SCHEMA = {
   type: "object",
   properties: {
     keywords: { type: "array", items: { type: "string" } },
+    required: { type: "array", items: { type: "string" } },
     colors: { type: "array", items: { type: "string" } },
     category: { anyOf: [{ type: "string", enum: CATEGORIES.map((c) => c.slug) }, { type: "null" }] },
     styles: { type: "array", items: { type: "string", enum: STYLES.map((s) => s.slug) } },
@@ -53,7 +62,7 @@ const SCHEMA = {
     gender: { anyOf: [{ type: "string", enum: ["herre", "dame", "unisex"] }, { type: "null" }] },
     summary: { type: "string" },
   },
-  required: ["keywords", "colors", "category", "styles", "minPrice", "maxPrice", "sizes", "gender", "summary"],
+  required: ["keywords", "required", "colors", "category", "styles", "minPrice", "maxPrice", "sizes", "gender", "summary"],
   additionalProperties: false,
 };
 
@@ -89,7 +98,7 @@ async function interpret(query: string, lang: string, image?: ImageInput): Promi
 }
 
 // Samme søk gir samme svar, så vi lagrer tolkningen i et døgn (sparer tid og penger).
-const interpretCached = unstable_cache((query: string, lang: string) => interpret(query, lang), ["ai-search-v3", MODEL], { revalidate: 86400 });
+const interpretCached = unstable_cache((query: string, lang: string) => interpret(query, lang), ["ai-search-v4", MODEL], { revalidate: 86400 });
 
 // Bildesøk tar litt lenger tid.
 export const maxDuration = 30;

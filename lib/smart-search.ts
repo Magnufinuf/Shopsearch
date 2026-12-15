@@ -1,12 +1,14 @@
 // Smart søk uten AI: forstår vanlig norsk som «noe varmt til vinteren under 1000»,
 // «svarte sneakers str 43», «gensere til gutt» og skrivefeil som «hodie».
 // Helt gratis – alt er regler og ordlister her i fila. Brukes i nettleseren.
-import { Product, detectGender } from "@/lib/categories";
+import { Product, categorizeProduct, detectGender } from "@/lib/categories";
 import { STYLES, extractStyle } from "@/lib/styles";
 
 export type SmartQuery = {
   // Hver gruppe er «ett av disse ordene må finnes». Alle gruppene må passe.
-  groups: { label: string; words: string[]; soft: boolean; exclude?: string[] }[];
+  // cats = produktet må også ligge i en av disse kategoriene. unknown = ord vi ikke kjenner (droppes hvis null treff).
+  groups: { label: string; words: string[]; soft: boolean; exclude?: string[]; cats?: string[]; unknown?: boolean }[];
+  understood: boolean; // false hvis søket har ord vi ikke forstår (da er AI-søket bedre)
   colors: { label: string; words: string[] }[];
   styles: string[];
   minPrice: number | null;
@@ -22,17 +24,21 @@ export type SmartQuery = {
 // words = ord vi leter etter i produktene. also = flere ord (andre språk) som betyr det samme i søket.
 // triggers = ordene i søket som gir typen (standard: words + also). Merkenavn som «xbox» står ikke der,
 // så «xbox» finner bare Xbox, mens «gaming» finner alt.
-const TYPES: { label: string; words: string[]; also?: string[]; triggers?: string[]; exclude?: string[] }[] = [
+// feature = en detalj (glidelås o.l.), kombineres med OG i stedet for ELLER med andre typer («full zip genser»).
+type TypeDef = { label: string; words: string[]; also?: string[]; triggers?: string[]; exclude?: string[]; feature?: boolean };
+const TYPES: TypeDef[] = [
   // Full zip før hettegensere/gensere, så «full zip» bare gir plagg med glidelås hele veien.
   {
     label: "full zip-plagg",
     words: ["full zip", "full-zip", "fullzip", "zip hoodie", "zip-hoodie", "zip-up", "zip up", "glidelås"],
-    triggers: ["full zip", "full zipp", "full-zip", "full-zipp", "fullzip", "fullzipp", "zip hoodie", "zip-hoodie", "zip-up", "zip up", "glidelås"],
+    triggers: ["full zip", "full zipp", "full-zip", "full-zipp", "fullzip", "fullzipp", "zip hoodie", "zip-hoodie", "zip-up", "zip up", "glidelås", "med glidelås"],
+    feature: true,
   },
   {
     label: "quarter zip-plagg",
     words: ["quarter zip", "quarter-zip", "half zip", "half-zip", "halfzip", "1/4 zip"],
-    triggers: ["quarter zip", "quarter zipp", "quarter-zip", "half zip", "half zipp", "half-zip", "halfzip", "1/4 zip"],
+    triggers: ["quarter zip", "quarter zipp", "quarter-zip", "quarterzip", "half zip", "half zipp", "half-zip", "halfzip", "1/4 zip", "kvart zip", "kvartzip"],
+    feature: true,
   },
   // Hettegensere før gensere, så «hoodie» gir bare hoodies, mens «genser» også tar med hoodies.
   {
@@ -78,19 +84,62 @@ const TYPES: { label: string; words: string[]; also?: string[]; triggers?: strin
     also: ["skor", "skon", "schuhe", "schuh", "zapatos", "zapatillas", "chaussures", "baskets", "scarpe", "trainers", "kicks", "footwear"],
   },
   {
-    label: "luer og caps",
-    words: ["caps", "cap", "lue", "lua", "beanie", "hatt", "hat", "bøttehatt", "bucket hat"],
-    also: ["keps", "mössa", "hue", "kasket", "mütze", "kappe", "gorra", "gorro", "casquette", "bonnet", "cappello", "berretto"],
+    label: "luer",
+    words: ["lue", "lua", "beanie", "mössa", "strikklue", "strikkelue"],
+    also: ["luer", "beanies", "hue", "huer", "strikkelue", "vinterlue", "mütze", "gorro", "bonnet", "berretto", "toque"],
+  },
+  {
+    label: "caps",
+    words: ["caps", "cap", "snapback", "trucker", "keps", "baseball cap"],
+    also: ["snapbacks", "kasket", "kaps", "gorra", "casquette", "cappello", "baseballcap", "baseball caps"],
+    exclude: ["capsule"],
+  },
+  {
+    label: "hatter",
+    words: ["hatt", "hat", "hats", "bucket hat", "bøttehatt", "fedora"],
+    also: ["hatter", "hattar", "hut", "sombrero", "chapeau"],
   },
   { label: "kjoler", words: ["kjole", "dress"], also: ["klänning", "kleid", "vestido", "robe", "vestito", "abito"] },
   { label: "skjørt", words: ["skjørt", "skirt"], also: ["kjol", "nederdel", "rock", "falda", "jupe", "gonna"] },
   {
     label: "vesker",
-    words: ["veske", "bag", "sekk", "ryggsekk", "tote", "bæreveske"],
-    also: ["väska", "ryggsäck", "taske", "rygsæk", "tasche", "rucksack", "bolso", "mochila", "sac", "sac à dos", "borsa", "zaino", "backpack"],
+    words: ["veske", "bag", "sekk", "ryggsekk", "tote", "bæreveske", "handbag"],
+    also: ["håndveske", "håndvesker", "skulderveske", "vesker", "bags", "väska", "ryggsäck", "taske", "rygsæk", "tasche", "rucksack", "bolso", "mochila", "sac", "sac à dos", "borsa", "zaino", "backpack"],
+  },
+  {
+    label: "punger og etuier",
+    words: ["pouch", "wallet", "lommebok", "pung", "etui", "toalettmappe", "cosmetic bag", "kortholder", "card holder"],
+    also: ["punger", "etuier", "lommebøker", "plånbok", "pung", "wallets", "pouches"],
   },
   { label: "sokker", words: ["sokker", "sokk", "socks"], also: ["strumpor", "strømper", "socken", "calcetines", "chaussettes", "calzini"] },
   { label: "undertøy", words: ["undertøy", "boxer", "truse", "underwear", "bh"], also: ["underkläder", "undertøj", "unterwäsche", "ropa interior", "sous-vêtements", "boxershorts"] },
+  {
+    label: "halskjeder",
+    words: ["necklace", "halskjede", "pendant", "locket", "choker", "lariat", "anheng", "kjede"],
+    also: ["halskjeder", "halskjedet", "kjeder", "kjedet", "necklaces", "pendants", "halsband", "halskæde", "halskette", "collar", "collier", "collana", "smykke til halsen"],
+  },
+  {
+    label: "armbånd",
+    words: ["bracelet", "armbånd", "bangle", "armband"],
+    also: ["bracelets", "bangles", "armbåndet", "armbånda", "armring", "armbaand", "pulsera", "bracciale"],
+    exclude: ["armbåndsur"],
+  },
+  {
+    label: "øredobber",
+    words: ["earring", "øredobb", "ear cuff", "ørering", "ear stud", "huggie"],
+    also: ["earrings", "øredobber", "øredobbene", "øreringer", "øreringe", "örhängen", "örhänge", "ørepynt", "ohrringe", "pendientes", "boucles d'oreilles", "orecchini"],
+  },
+  {
+    label: "ringer",
+    words: ["ring"],
+    also: ["ringer", "ringen", "ringar", "fingerring", "fingerringer", "anillo", "bague", "anello"],
+  },
+  {
+    label: "klokker",
+    words: ["watch", "timepiece", "klokke", "armbåndsur", "wristwatch"],
+    also: ["klokker", "klokka", "watches", "klocka", "klockor", "ur", "uhr", "reloj", "montre", "orologio"],
+    exclude: ["watching", "smartwatch"],
+  },
   {
     label: "smykker",
     words: ["smykke", "kjede", "halskjede", "armbånd", "øredobber", "jewelry", "jewellery", "necklace", "bracelet", "earring", "ring", "pendant", "choker", "locket", "ear cuff", "anheng"],
@@ -99,48 +148,104 @@ const TYPES: { label: string; words: string[]; also?: string[]; triggers?: strin
   // Gaming og elektronikk: «gaming» skal også finne Xbox, PlayStation og kontrollere selv om ordet ikke står i navnet.
   {
     label: "gaming",
-    triggers: ["gaming", "gamer", "gamere", "spill", "videospill", "tv-spill", "games", "game", "video games", "spel", "spiele", "juegos", "jeux", "giochi"],
+    triggers: ["gaming", "gamer", "gamere", "gameing", "gamng", "spill", "spillutstyr", "gamingutstyr", "game", "spiele", "juegos", "jeux", "giochi"],
     words: ["gaming", "gamer", "playstation", "ps4", "ps5", "xbox", "nintendo", "dualsense", "controller", "console", "video games", "gamepad", "joystick"],
     also: ["spill", "spillkonsoll", "konsoll", "konsoller", "kontroller", "kontrollere", "games", "game", "videospill", "tv-spill", "gamere", "spel", "spiele", "juegos", "jeux", "giochi"],
   },
   {
     label: "spillkonsoller",
-    triggers: ["console", "konsoll", "konsoller", "spillkonsoll", "spillkonsoller", "consoles", "konsole", "consola"],
-    words: ["playstation", "ps4", "ps5", "xbox", "nintendo", "console"],
-    also: ["konsoll", "konsoller", "spillkonsoll", "spillkonsoller", "consoles", "konsole", "consola", "playstation 5", "ps"],
+    triggers: ["console", "konsoll", "konsoller", "konsollen", "spillkonsoll", "spillkonsoller", "consoles", "konsole", "konsol", "konsoler", "spelkonsol", "spelkonsoler", "consola"],
+    words: ["console", "konsoll"],
+    exclude: ["skin", "accessories", "accessory"],
+  },
+  {
+    label: "skins og grips",
+    triggers: ["skin", "skins", "controller skin", "console skin", "grips", "grip", "thumb grips", "skin til kontroller", "skin til konsoll"],
+    words: ["skin", "grips"],
+  },
+  {
+    label: "videospill",
+    triggers: ["videospill", "dataspill", "tv-spill", "tvspill", "video games", "video game", "games", "spill til ps5", "spill til ps4", "spill til xbox", "spel", "videospel"],
+    words: ["video game software", "game software", "video game", "videospill"],
+    exclude: ["console", "controller"],
   },
   {
     label: "kontrollere",
-    triggers: ["controller", "controllers", "kontroller", "kontrollere", "håndkontroll", "handkontroll", "gamepad", "joystick", "mando"],
+    triggers: ["controller", "controllers", "kontroller", "kontrollere", "kontrolleren", "kontroler", "controler", "håndkontroll", "håndkontroller", "handkontroll", "gamepad", "joystick", "mando", "spillkontroller"],
     words: ["controller", "dualsense", "gamepad", "joystick"],
-    also: ["kontroller", "kontrollere", "håndkontroll", "controllers", "handkontroll", "mando"],
+    exclude: ["skin", "grips", "console", "konsoll", "bundle"],
+  },
+  {
+    label: "gaming-PC",
+    triggers: ["gaming pc", "gamingpc", "gaming-pc", "gaming datamaskin", "stasjonær pc", "stasjonær", "desktop pc", "desktop", "stasjonær datamaskin"],
+    words: ["gaming pc", "desktop", "personal_computer"],
+  },
+  {
+    label: "headset",
+    triggers: ["headset", "headsets", "gaming headset", "gaming hodetelefoner", "gaming headphones"],
+    words: ["headset"],
   },
   {
     label: "pc-er",
-    triggers: ["pc", "pcer", "laptop", "laptops", "computer", "datamaskin", "datamaskiner", "data", "bærbar", "notebook", "desktop", "dator", "ordenador", "ordinateur"],
-    words: ["laptop", "macbook", "chromebook", "pc", "personal_computer", "desktop", "computer", "datamaskin"],
-    also: ["data", "datamaskiner", "bærbar", "notebook", "laptops", "pcer", "dator", "ordenador", "ordinateur"],
+    triggers: ["pc", "pcer", "pc-er", "laptop", "laptops", "laptoper", "computer", "computers", "datamaskin", "datamaskiner", "data", "bærbar", "bærbare", "bærbar pc", "notebook", "dator", "datorer", "ordenador", "ordinateur", "bærbar datamaskin"],
+    words: ["laptop", "macbook", "chromebook", "gaming pc", "desktop", "personal_computer", "computer", "datamaskin", "latitude", "notebook"],
+    exclude: ["headset", "grips"],
   },
   {
-    label: "mobiler og nettbrett",
-    triggers: ["mobil", "mobiler", "mobiltelefon", "telefon", "phone", "phones", "smartphone", "nettbrett", "tablet", "tablets", "handy", "móvil"],
-    words: ["iphone", "smartphone", "cell phone", "mobiltelefon", "ipad", "tablet", "nettbrett"],
-    also: ["mobil", "mobiler", "telefon", "phone", "phones", "handy", "móvil", "portable", "tablets"],
+    label: "mobiler",
+    triggers: ["mobil", "mobiler", "mobilen", "mobiltelefon", "mobiltelefoner", "mobil telefon", "telefon", "telefoner", "telefonen", "phone", "phones", "smartphone", "smartphones", "smarttelefon", "smarttelefoner", "mobile", "cell phone", "handy", "móvil", "apple telefon", "aifon", "ajfon", "iphones"],
+    words: ["iphone", "smartphone", "cell phone", "mobiltelefon", "galaxy", "pixel"],
+    exclude: ["ipad", "tablet"],
+  },
+  {
+    label: "nettbrett",
+    triggers: ["nettbrett", "nettbrettet", "tablet", "tablets", "ipad", "ipads", "surfplatta", "surfplattor", "tablett", "ipda"],
+    words: ["ipad", "tablet", "nettbrett"],
+  },
+  {
+    label: "ørepropper",
+    triggers: ["ørepropper", "øreplugger", "earbuds", "in-ear", "trådløse ørepropper", "airpods", "air pods"],
+    words: ["earbuds", "airpods", "in-ear", "øreplugger", "ørepropper"],
   },
   {
     label: "hodetelefoner",
-    triggers: ["headphones", "headphone", "hodetelefoner", "headset", "earbuds", "øreplugger", "ørepropper", "hörlurar", "kopfhörer", "auriculares", "casque"],
-    words: ["headphones", "hodetelefoner", "headset", "earbuds", "airpods", "øreplugger"],
-    also: ["headphone", "hörlurar", "kopfhörer", "auriculares", "casque", "ørepropper"],
+    triggers: ["headphones", "headphone", "hodetelefoner", "hodetelefon", "hodetlefoner", "hodetelfoner", "høretelefoner", "hörlurar", "kopfhörer", "auriculares", "casque", "on-ear", "over-ear"],
+    words: ["headphones", "hodetelefoner", "headset", "earbuds", "airpods", "øreplugger", "on-ear", "over-ear"],
   },
   {
     label: "høyttalere",
-    words: ["speaker", "høyttaler", "soundbar", "record player", "turntable"],
-    also: ["høyttalere", "speakers", "högtalare", "lautsprecher", "altavoz", "platespiller"],
+    words: ["speaker", "høyttaler", "soundbar"],
+    also: ["høyttalere", "speakers", "högtalare", "lautsprecher", "altavoz", "bluetooth høyttaler", "høytaler", "hoyttaler", "boombox"],
+    exclude: ["headphones", "headset"],
+  },
+  {
+    label: "platespillere",
+    triggers: ["platespiller", "platespillere", "record player", "turntable", "turntables", "vinylspiller", "vinyl", "grammofon", "skivspelare"],
+    words: ["record player", "turntable", "platespiller", "vinylspiller"],
+  },
+  {
+    label: "kameraer",
+    triggers: ["kamera", "kameraer", "camera", "cameras", "overvåkningskamera", "webkamera", "webcam", "videokamera", "camcorder", "kamera til huset"],
+    words: ["camera", "camcorder", "kamera", "webcam"],
+  },
+  {
+    label: "ladere og powerbanker",
+    triggers: ["powerbank", "powerbanker", "power bank", "lader", "ladere", "charger", "chargers", "magsafe", "batteri", "trådløs lader"],
+    words: ["powerbank", "power bank", "charger", "lader", "magsafe"],
+  },
+  {
+    label: "walkie-talkier",
+    triggers: ["walkie talkie", "walkietalkie", "walkie-talkie", "walkie", "radio", "radioer", "komradio"],
+    words: ["walkie talkie", "walkie-talkie", "poc radio", "radio"],
+  },
+  {
+    label: "printere",
+    triggers: ["printer", "printere", "skriver", "skrivere", "printer til mobil", "fotoprinter"],
+    words: ["printer", "skriver"],
   },
   {
     label: "elektronikk",
-    triggers: ["elektronikk", "electronics", "elektronisk", "tech", "teknologi", "gadgets", "gadget", "elektronik", "elektronica", "électronique"],
+    triggers: ["elektronikk", "electronics", "elektronisk", "tech", "teknologi", "gadgets", "gadget", "elektronik", "elektronica", "électronique", "dingser", "dings", "duppeditter"],
     words: [
       "laptop", "macbook", "chromebook", "iphone", "ipad", "tablet", "smartphone", "airpods", "headphones", "earbuds", "speaker",
       "camera", "camcorder", "printer", "powerbank", "power bank", "charger", "walkie talkie", "smartwatch", "drone", "turntable",
@@ -151,38 +256,73 @@ const TYPES: { label: string; words: string[]; also?: string[]; triggers?: strin
   {
     label: "parfyme",
     words: ["parfyme", "perfume", "fragrance", "eau de", "e.d.p", "edp", "cologne"],
-    also: ["parfym", "parfum", "duft", "perfumes", "parfymer"],
+    also: ["parfym", "parfum", "duft", "dufter", "perfumes", "parfymer", "eau de parfum", "eau de toilette", "colognes", "fragrances"],
   },
   { label: "skjerf", words: ["skjerf", "scarf"], also: ["halsduk", "tørklæde", "schal", "bufanda", "écharpe", "sciarpa"] },
   { label: "hansker", words: ["hansker", "votter", "gloves"], also: ["handskar", "vanter", "handschuhe", "guantes", "gants", "guanti"] },
   { label: "belter", words: ["belte", "belt"], also: ["bälte", "bælte", "gürtel", "cinturón", "ceinture", "cintura"] },
   { label: "tights", words: ["tights", "leggings"], also: ["mallas", "leggins"] },
-  { label: "plakater", words: ["poster", "plakat", "canvas", "print"], also: ["affisch", "tavla", "cartel", "affiche", "wall art"] },
+  {
+    label: "plakater",
+    words: ["poster", "plakat", "canvas", "wall art"],
+    also: ["plakater", "posters", "affisch", "tavla", "cartel", "affiche", "veggbilde", "veggbilder", "bilde til veggen", "bilder til veggen", "veggkunst", "lerret"],
+  },
+  {
+    label: "kaffeutstyr",
+    words: ["coffee", "cold brew", "pour over", "kaffe", "espresso", "french press"],
+    also: ["kaffetrakter", "kaffemaskin", "kaffemaskiner", "kaffekanne", "coffee maker", "kaffe utstyr", "kaffeutstyr", "kaffi", "kaffebryggare"],
+  },
+  {
+    label: "juletrær og julepynt",
+    words: ["christmas", "juletre", "julepynt", "xmas"],
+    also: ["juletrær", "julgran", "jul", "julen", "christmas tree", "kunstig juletre", "julepynten", "weihnachtsbaum"],
+  },
+  {
+    label: "bålpanner",
+    words: ["fire pit", "bonfire", "bålpanne", "firepit", "fire bowl"],
+    also: ["bålpanner", "bål", "utepeis", "eldstad", "eldfat", "bålfat", "feuerschale"],
+  },
+  {
+    label: "lys og lysestaker",
+    words: ["candle", "lysestake", "telys", "stearinlys"],
+    also: ["lys", "lysestaker", "telysholder", "candles", "candle holder", "ljus", "ljusstake", "kerze"],
+  },
+  {
+    label: "luftrensere",
+    words: ["ozone generator", "air purifier", "luftrenser"],
+    also: ["luftrensere", "ozon", "ozone generator", "luftrenare", "luftfukter"],
+  },
 ];
 
 // Vage ønsker -> produkttyper/ord. soft = kan droppes hvis søket gir null treff.
-const CONCEPTS: { triggers: string[]; label: string; words: string[]; style?: string }[] = [
+const FASHION_CATS = ["ytterplagg", "topper", "underdeler", "undertoy", "sko", "tilbehor"];
+const CLOTHING_CATS = ["ytterplagg", "topper", "underdeler", "undertoy", "sko"];
+const CONCEPTS: { triggers: string[]; label: string; words: string[]; style?: string; cats?: string[] }[] = [
   {
     triggers: [
       "varm", "varmt", "varme", "vinter", "vinteren", "kald", "kaldt", "kulde", "vinterklær",
       "warm", "winter", "cold", "cozy", "cosy", "vintern", "kallt", "varma", "kalt", "winterlich", "caliente", "abrigado", "invierno", "frío", "chaud", "hiver", "froid", "caldo", "inverno", "freddo",
     ],
     label: "varme plagg",
+    cats: FASHION_CATS,
     words: ["genser", "sweater", "sweatshirt", "strikk", "hoodie", "hettegenser", "jakke", "jacket", "dunjakke", "puffer", "fleece", "ull", "wool", "lue", "beanie", "skjerf", "hansker", "votter", "cardigan"],
   },
   {
     triggers: ["sommer", "sommeren", "sol", "strand", "ferie", "sommerklær", "summer", "beach", "holiday", "sommar", "verano", "playa", "été", "plage", "estate", "spiaggia"],
     label: "sommerklær",
+    cats: FASHION_CATS,
     words: ["t-skjorte", "t-shirt", "tee", "shorts", "singlet", "polo", "lin", "linen", "caps", "cap"],
   },
   {
     triggers: ["fest", "festlig", "pent", "pen", "pene", "bryllup", "date", "julebord", "konfirmasjon", "bursdag", "middag", "party", "wedding", "formal", "dinner", "elegant", "bröllop", "feier", "hochzeit", "fiesta", "boda", "fête", "soirée", "mariage", "festa", "matrimonio"],
     label: "pene klær",
+    cats: FASHION_CATS,
     words: ["skjorte", "shirt", "kjole", "blazer", "polo", "loafers", "chinos", "oxford"],
   },
   {
     triggers: ["trening", "trene", "gym", "løping", "løpe", "sport", "treningsklær", "training", "workout", "running", "fitness", "träning", "löpning", "laufen", "deporte", "entrenamiento", "correr", "sportif", "allenamento"],
     label: "treningsklær",
+    cats: FASHION_CATS,
     words: ["shorts", "tights", "t-skjorte", "t-shirt", "tee", "track", "jogger", "sports"],
     style: "sporty",
   },
@@ -195,17 +335,60 @@ const CONCEPTS: { triggers: string[]; label: string; words: string[]; style?: st
     triggers: ["regn", "regnvær", "vått", "vind", "rain", "rainy", "wind", "regnet", "regen", "lluvia", "pluie", "pioggia"],
     label: "regntøy",
     words: ["regnjakke", "skalljakke", "shell", "gore-tex", "anorak", "vindjakke"],
+    cats: FASHION_CATS,
   },
+  {
+    triggers: ["gave", "gaver", "gift", "gifts", "present", "presang", "presanger", "julegave", "julegaver", "bursdagsgave", "gåva", "gave til", "geschenk", "regalo", "cadeau"],
+    label: "gaveideer",
+    words: [],
+    cats: ["tilbehor", "ytterplagg", "topper"],
+  },
+];
+
+// Ord for hele kategorier («klær», «tilbehør»): sjekkes mot kategorien produktet havner i.
+const CATEGORY_WORDS: { triggers: string[]; label: string; cats: string[]; gender?: "herre" | "dame" }[] = [
+  { triggers: ["klær", "klesplagg", "plagg", "clothes", "clothing", "kläder", "tøj", "kleidung", "ropa", "vêtements", "outfit", "antrekk"], label: "klær", cats: CLOTHING_CATS },
+  { triggers: ["herreklær", "herretøj", "herrkläder", "menswear"], label: "klær", cats: CLOTHING_CATS, gender: "herre" },
+  { triggers: ["dameklær", "dametøj", "damkläder", "womenswear"], label: "klær", cats: CLOTHING_CATS, gender: "dame" },
+  { triggers: ["tilbehør", "tilbehor", "accessories", "accessory", "accessoarer", "accessoires", "accesorios", "accessori", "tilbehøret"], label: "tilbehør", cats: ["tilbehor"] },
+  { triggers: ["interiør", "interior", "hjem", "hjemmet", "home", "home decor", "decor", "dekor", "dekorasjon", "inredning", "boligtilbehør", "hjem og interiør", "til huset", "til hjemmet"], label: "hjem og interiør", cats: ["interior"] },
+  { triggers: ["elektronikk", "electronics", "elektronisk", "tech", "teknologi", "gadgets", "gadget", "elektronik", "dingser", "dings", "duppeditter"], label: "elektronikk", cats: ["elektronikk"] },
+];
+
+// Stand («brukt», «refurbished»).
+const CONDITION = { triggers: ["brukt", "brukte", "used", "refurbished", "renewed", "begagnad", "begagnade", "brugt", "pre-owned", "secondhand", "second hand", "bruktkjøp"], words: ["refurbished", "renewed", "used", "brukt", "pre-owned", "like new"] };
+
+// Vanlige måter å skrive merker og modeller på som skal bli ett ord.
+const NORMALIZE: [RegExp, string][] = [
+  [/\bx[\s-]box\b/g, "xbox"],
+  [/\bplay[\s-]station\b/g, "playstation"],
+  [/\bplaystation\s*5\b/g, "ps5"],
+  [/\bplaystation\s*4\b/g, "ps4"],
+  [/\bps\s+([2-5])\b/g, "ps$1"],
+  [/\bair[\s-]pods\b/g, "airpods"],
+  [/\bpower[\s-]bank\b/g, "powerbank"],
+  [/\bgrand theft auto\b/g, "gta"],
+  [/\bmac[\s-]?book\b/g, "macbook"],
+  [/\bi[\s-]phone\b/g, "iphone"],
+  [/\bi[\s-]pad\b/g, "ipad"],
+  [/\b(gull|sølv)(smykke|smykker|kjede|halskjede|armbånd|ring|ringer|øredobber|klokke)\b/g, "$1 $2"],
 ];
 
 // Merker der produktene ofte bare nevner modellen («DualSense», «PS5») og ikke merket.
 const BRAND_ALIASES: Record<string, string[]> = {
   playstation: ["playstation", "ps5", "ps4", "ps3", "dualsense", "dualshock"],
   ps: ["playstation", "ps5", "ps4", "ps3", "dualsense", "dualshock"],
-  ps5: ["ps5", "playstation 5"],
-  ps4: ["ps4", "playstation 4"],
+  sony: ["sony", "playstation", "ps5", "ps4", "dualsense"],
+  ps5: ["ps5", "playstation 5", "dualsense"],
+  ps4: ["ps4", "playstation 4", "dualshock"],
   xbox: ["xbox"],
+  xbx: ["xbox"],
   nintendo: ["nintendo", "switch"],
+  switch: ["nintendo", "switch"],
+  gta: ["gta", "grand theft auto"],
+  mac: ["macbook", "imac", "mac mini"],
+  iphone: ["iphone"],
+  apple: ["apple", "iphone", "ipad", "macbook", "airpods"],
 };
 
 const COLORS: { label: string; words: string[]; also?: string[] }[] = [
@@ -221,6 +404,8 @@ const COLORS: { label: string; words: string[]; also?: string[] }[] = [
   { label: "gul", words: ["gul", "gule", "gult", "yellow"], also: ["gula", "gelb", "amarillo", "jaune", "giallo"] },
   { label: "lilla", words: ["lilla", "purple"], also: ["lila", "violett", "morado", "violet", "viola"] },
   { label: "oransje", words: ["oransje", "orange"], also: ["naranja", "arancione"] },
+  { label: "sølv", words: ["sølv", "silver", "sterling"], also: ["silber", "plata", "argent", "argento"] },
+  { label: "gull", words: ["gull", "gold", "golden", "gullbelagt"], also: ["guld", "oro", "or", "oro"] },
 ];
 
 const GENDERS: { gender: "herre" | "dame"; words: string[] }[] = [
@@ -238,13 +423,14 @@ const STOPWORDS = new Set([
   "noe", "noen", "til", "en", "et", "ei", "med", "for", "og", "i", "på", "som", "jeg", "vil", "ha", "har", "du", "etter",
   "ser", "leter", "trenger", "kul", "kule", "fin", "fine", "nice", "litt", "helst", "gjerne", "the", "a", "and", "of",
   "min", "mitt", "mine", "meg", "kan", "skal", "være", "er", "det", "den", "de", "av", "bra", "god", "gode", "ny", "nye",
-  "kr", "kroner", "nok", "pris", "eller", "også", "veldig", "type", "slags", "sånn", "sånne", "ting", "klær", "plagg",
+  "kr", "kroner", "nok", "pris", "eller", "også", "veldig", "type", "slags", "sånn", "sånne", "ting", "stil", "style", "utstyr", "greier",
+  "kjæresten", "kjæreste", "henne", "ham", "han", "hun", "her", "him", "mamma", "pappa", "mor", "far", "bror", "søster", "venn", "venner", "venninne", "bestevenn", "kompis", "girlfriend", "boyfriend", "mom", "dad",
   // engelsk
-  "something", "some", "want", "need", "looking", "look", "with", "to", "an", "my", "me", "please", "good", "new", "clothes", "clothing", "in", "on", "that", "is", "are", "or",
+  "something", "some", "want", "need", "looking", "look", "with", "to", "an", "my", "me", "please", "good", "new", "in", "on", "that", "is", "are", "or", "for", "from",
   // svensk / dansk
-  "något", "nogen", "noget", "och", "att", "jag", "vill", "har", "söker", "kläder", "tøj", "med", "til",
+  "något", "nogen", "noget", "och", "att", "jag", "vill", "har", "söker", "med", "til",
   // tysk / spansk / fransk
-  "etwas", "für", "ich", "möchte", "suche", "mit", "und", "kleidung", "algo", "para", "quiero", "busco", "con", "y", "ropa", "un", "una", "quelque", "chose", "pour", "je", "veux", "cherche", "avec", "et", "vêtements", "une",
+  "etwas", "für", "ich", "möchte", "suche", "mit", "und", "algo", "para", "quiero", "busco", "con", "y", "un", "una", "quelque", "chose", "pour", "je", "veux", "cherche", "avec", "et", "une",
 ]);
 
 const LETTER_SIZES = ["xxxl", "xxl", "xl", "xs", "s", "m", "l"];
@@ -289,29 +475,30 @@ function exactIn(word: string, list: string[]): boolean {
 
 // Tåler skrivefeil («hodie» -> «hoodie»): finner typen med ordet som ligner mest.
 // Brukes bare når ingen type passet eksakt.
-function triggerWords(t: (typeof TYPES)[number]): string[] {
+function triggerWords(t: TypeDef): string[] {
   return t.triggers ?? [...t.words, ...(t.also || [])];
 }
 
-function closestType(word: string): (typeof TYPES)[number] | undefined {
+function closestType(word: string): { type: TypeDef; dist: number } | undefined {
   if (word.length < 4) return undefined;
   const maxDist = word.length >= 7 ? 2 : 1;
-  let best: { type: (typeof TYPES)[number]; dist: number } | undefined;
+  let best: { type: TypeDef; dist: number } | undefined;
   for (const type of TYPES) {
     for (const w of triggerWords(type)) {
       if (w.length < 4) continue;
-      const dist = Math.min(...stems(word).map((f) => editDistance(f, w)));
+      // Treff via bøyd form («porch» fra «porche») teller litt mindre enn treff på hele ordet.
+      const dist = Math.min(...stems(word).map((f) => editDistance(f, w) + (f === word ? 0 : 0.5)));
       if (dist <= maxDist && (!best || dist < best.dist)) best = { type, dist };
     }
   }
-  return best?.type;
+  return best;
 }
 
 // Finnes ordet i produktteksten? Korte ord må stå som egne ord («tee» skal ikke treffe «tees»-fri tekst som «steel»).
 function textHas(text: string, word: string): boolean {
   if (word.length >= 5) return text.includes(word);
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^a-zæøå0-9])${escaped}`, "i").test(text);
+  return new RegExp(`(^|[^a-zæøå0-9])${escaped}s?($|[^a-zæøå0-9])`, "i").test(text);
 }
 
 function formatKr(n: number) {
@@ -325,30 +512,39 @@ export function buildVocabulary(products: Product[]): string[] {
   const words = new Set<string>();
   for (const p of products) {
     for (const w of `${p.title} ${p.category} ${p.tags.join(" ")}`.toLowerCase().split(/[^a-zæøåäöüéèàáíóúñç0-9-]+/)) {
-      if (w.length >= 4 && !/^\d+$/.test(w)) words.add(w);
+      if (w.length >= 2 && !/^\d+$/.test(w)) words.add(w);
     }
   }
   return Array.from(words);
 }
 
 // Nærmeste ord i produktenes ordforråd, eller null hvis ingen ligner nok.
-function closestVocabWord(word: string, vocab: string[]): string | null {
+function closestVocab(word: string, vocab: string[]): { w: string; d: number } | null {
   if (word.length < 4) return null;
   const maxDist = word.length >= 7 ? 2 : 1;
   let best: { w: string; d: number } | null = null;
   for (const w of vocab) {
+    if (w.length < 4) continue;
     const d = editDistance(word, w);
     if (d <= maxDist && (!best || d < best.d)) best = { w, d };
   }
-  return best?.w ?? null;
+  return best;
+}
+function closestVocabWord(word: string, vocab: string[]): string | null {
+  return closestVocab(word, vocab)?.w ?? null;
 }
 
 export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery {
+  let normalized = input.toLowerCase().trim();
+  for (const [re, to] of NORMALIZE) normalized = normalized.replace(re, to);
   // «t skjorte», «t shirt» og skrivefeil som «t shorte» -> «t-skjorte»
-  let q = ` ${input.toLowerCase().replace(/(^|\s)t[\s-]+([a-zæøå]+)/g, (match, pre: string, word: string) =>
+  let q = ` ${normalized.replace(/(^|\s)t[\s-]+([a-zæøå]+)/g, (match, pre: string, word: string) =>
     ["skjorte", "skjorter", "shirt", "shirts"].some((w) => editDistance(word, w) <= 2) ? `${pre}t-skjorte` : match
   )} `;
-  const result: SmartQuery = { groups: [], colors: [], styles: [], minPrice: null, maxPrice: null, sizes: [], gender: null, summary: "" };
+  const result: SmartQuery = { groups: [], colors: [], styles: [], minPrice: null, maxPrice: null, sizes: [], gender: null, summary: "", understood: true };
+  const addCats = (label: string, cats: string[]) => {
+    if (!result.groups.some((g) => g.label === label)) result.groups.push({ label, words: [], soft: false, cats });
+  };
 
   // Pris
   const between = q.match(/(?:mellom|between|zwischen|entre|mellan)\s+(\d+)\s*(?:kr|nok)?\s+(?:og|and|und|y|et|och)\s+(\d+)/);
@@ -394,22 +590,38 @@ export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery
     q = ` ${rest} `;
   }
 
-  // Produkttyper på flere ord («bucket hat», «sudadera con capucha»)
+  // Produkttyper på flere ord («bucket hat», «sudadera con capucha»). Lengste fraser først.
   const usedTypes = new Set<string>();
-  for (const type of TYPES) {
-    for (const phrase of triggerWords(type).filter((w) => w.includes(" "))) {
+  const features = new Set<string>();
+  const addType = (type: TypeDef) => {
+    if (usedTypes.has(type.label) || features.has(type.label)) return;
+    (type.feature ? features : usedTypes).add(type.label);
+    result.groups.push({ label: type.label, words: type.words, soft: false, exclude: type.exclude });
+  };
+  const phrases = TYPES.flatMap((type) => triggerWords(type).filter((w) => w.includes(" ")).map((phrase) => ({ phrase, type })));
+  for (const { phrase, type } of phrases.sort((a, b) => b.phrase.length - a.phrase.length)) {
+    if (q.includes(` ${phrase} `)) {
+      q = q.replace(` ${phrase} `, " ");
+      addType(type);
+    }
+  }
+  for (const c of CATEGORY_WORDS) {
+    for (const phrase of c.triggers.filter((w) => w.includes(" "))) {
       if (q.includes(` ${phrase} `)) {
         q = q.replace(` ${phrase} `, " ");
-        if (!usedTypes.has(type.label)) {
-          usedTypes.add(type.label);
-          result.groups.push({ label: type.label, words: type.words, soft: false, exclude: type.exclude });
-        }
+        addCats(c.label, c.cats);
       }
+    }
+  }
+  for (const phrase of CONDITION.triggers.filter((w) => w.includes(" "))) {
+    if (q.includes(` ${phrase} `)) {
+      q = q.replace(` ${phrase} `, " ");
+      result.groups.push({ label: "brukt", words: CONDITION.words, soft: false });
     }
   }
 
   // Ord for ord
-  const words = q.replace(/[^a-zæøåäöüéèàáíóúñç0-9\- ]/g, " ").split(/\s+/).filter(Boolean);
+  const words = q.replace(/[^a-zæøåäöüéèàáíóúñçâêîôûëï0-9\- ]/g, " ").split(/\s+/).filter(Boolean);
   for (const word of words) {
     if (STOPWORDS.has(word) || /^\d+$/.test(word)) continue;
 
@@ -425,37 +637,60 @@ export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery
       }
       continue;
     }
+    const category = CATEGORY_WORDS.find((c) => c.triggers.includes(word));
+    if (category) {
+      addCats(category.label, category.cats);
+      if (category.gender) result.gender = category.gender;
+      continue;
+    }
+    if (CONDITION.triggers.includes(word)) {
+      if (!result.groups.some((g) => g.label === "brukt")) result.groups.push({ label: "brukt", words: CONDITION.words, soft: false });
+      continue;
+    }
     const concept = CONCEPTS.find((c) => exactIn(word, c.triggers));
     if (concept) {
       if (!result.groups.some((g) => g.label === concept.label)) {
-        result.groups.push({ label: concept.label, words: concept.words, soft: true });
+        result.groups.push({ label: concept.label, words: concept.words, soft: true, cats: concept.cats });
         if (concept.style && !result.styles.includes(concept.style)) result.styles.push(concept.style);
-      }
-      continue;
-    }
-    // Ord som finnes i produktene («iphone») rettes ikke til en type («phone»).
-    const inProducts = vocab.length > 0 && stems(word).some((f) => vocab.includes(f));
-    const type = TYPES.find((t) => exactIn(word, triggerWords(t))) ?? (inProducts ? undefined : closestType(word));
-    if (type) {
-      if (!usedTypes.has(type.label)) {
-        usedTypes.add(type.label);
-        result.groups.push({ label: type.label, words: type.words, soft: false, exclude: type.exclude });
       }
       continue;
     }
     const alias = BRAND_ALIASES[word];
     if (alias) {
-      result.groups.push({ label: word, words: alias, soft: false });
+      if (!result.groups.some((g) => g.label === word)) result.groups.push({ label: word, words: alias, soft: false });
+      continue;
+    }
+    // Ord som finnes i produktene («iphone») rettes ikke til en type («phone»).
+    const inProducts = vocab.length > 0 && stems(word).some((f) => vocab.includes(f));
+    let type = TYPES.find((t) => exactIn(word, triggerWords(t)));
+    if (!type && !inProducts) {
+      // Skrivefeil: velg typen, med mindre et ord i produktene ligner mer («porche» -> «porsche», ikke «pouch»).
+      const typo = closestType(word);
+      const vocabTypo = closestVocab(word, vocab);
+      if (typo && !(vocabTypo && vocabTypo.d < typo.dist)) type = typo.type;
+    }
+    if (type) {
+      addType(type);
+      continue;
+    }
+    // Skrivefeil i merker («playstaion», «xobx»).
+    const aliasTypo = word.length >= 4 ? Object.keys(BRAND_ALIASES).find((k) => k.length >= 4 && editDistance(word, k) <= (word.length >= 7 ? 2 : 1)) : undefined;
+    if (aliasTypo && !inProducts) {
+      if (!result.groups.some((g) => g.label === aliasTypo)) result.groups.push({ label: aliasTypo, words: BRAND_ALIASES[aliasTypo], soft: false });
       continue;
     }
     // Ukjent ord (merke, motiv, «porsche» …): må finnes i produktet.
     // Finnes det ikke, men ligner et ord i produktene («porshe»), brukes det ordet.
     const known = stems(word).some((f) => vocab.some((v) => v.includes(f)));
     const corrected = !known && vocab.length ? closestVocabWord(word, vocab) : null;
-    result.groups.push(corrected ? { label: corrected, words: [corrected], soft: false } : { label: word, words: stems(word), soft: false });
+    if (corrected) result.groups.push({ label: corrected, words: [corrected], soft: false });
+    else {
+      result.groups.push({ label: word, words: stems(word), soft: false, unknown: !known });
+      if (!known) result.understood = false;
+    }
   }
 
-  // Flere produkttyper («gensere og jakker») = ett av dem, ikke alle.
+  // Flere produkttyper («gensere og jakker») = ett av dem, ikke alle. Detaljer (full zip) må alltid passe.
   const typeGroups = result.groups.filter((g) => usedTypes.has(g.label));
   if (typeGroups.length > 1) {
     result.groups = [
@@ -463,8 +698,10 @@ export function parseSmartQuery(input: string, vocab: string[] = []): SmartQuery
       { label: typeGroups.map((g) => g.label).join(" eller "), words: typeGroups.flatMap((g) => g.words), soft: false },
     ];
   }
+  // «full zip genser»: detaljen bestemmer, typen trengs ikke (en full zip-genser heter ofte bare «Full Zip»).
+  if (features.size > 0) result.groups = result.groups.filter((g) => !usedTypes.has(g.label) && !g.label.includes(" eller "));
   // Konkret type + vagt ønske («varm jakke»): typen bestemmer, ønsket blir bare et hint.
-  if (usedTypes.size > 0) result.groups = result.groups.filter((g) => !g.soft);
+  if (usedTypes.size > 0 || features.size > 0) result.groups = result.groups.filter((g) => !g.soft);
 
   result.summary = buildSummary(result);
   return result;
@@ -487,20 +724,38 @@ function buildSummary(q: SmartQuery): string {
 // ---------- Matching ----------
 
 // strict=false: dropper farge, størrelse og vage ønsker hvis søket ellers gir null treff.
-export function matchesSmartQuery(p: Product, q: SmartQuery, price: number, strict = true): boolean {
+// level 0 = alt må passe, 1 = uten farge/størrelse/vage ønsker, 2 = også uten ord vi ikke kjenner.
+export function matchesSmartQuery(p: Product, q: SmartQuery, price: number, strict: boolean | number = true): boolean {
+  const level = strict === true ? 0 : strict === false ? 1 : strict;
   const text = `${p.title} ${p.category} ${p.vendor} ${p.tags.join(" ")}`.toLowerCase();
+  let cat: string | null = null;
+  const catOf = () => (cat ??= categorizeProduct(p));
   for (const g of q.groups) {
-    if (!strict && g.soft) continue;
-    if (!g.words.some((w) => textHas(text, w))) return false;
-    if (g.exclude?.some((w) => textHas(text, w))) return false;
+    if (level >= 1 && g.soft) continue;
+    if (level >= 2 && g.unknown) continue;
+    if (g.words.length && !g.words.some((w) => textHas(text, w))) return false;
+    if (g.exclude?.some((w) => textHas(p.title.toLowerCase(), w))) return false;
+    if (g.cats && !g.cats.includes(catOf())) return false;
   }
-  if (q.styles.length && !q.styles.some((s) => (p.styles || []).includes(s))) return false;
+  // Stiler (old money, streetwear …) gjelder bare klær og tilbehør.
+  if (q.styles.length && (!q.styles.some((s) => (p.styles || []).includes(s)) || !FASHION_CATS.includes(catOf()))) return false;
   if (q.minPrice !== null && price < q.minPrice) return false;
   if (q.maxPrice !== null && price > q.maxPrice) return false;
   if (q.gender && ![q.gender, "unisex"].includes(detectGender(p))) return false;
-  if (strict) {
+  if (level === 0) {
     if (q.colors.length && !q.colors.some((c) => c.words.some((w) => textHas(text, w)))) return false;
     if (q.sizes.length && !(p.sizes || []).some((s) => q.sizes.some((opt) => s.toLowerCase().includes(opt.toLowerCase())))) return false;
   }
   return true;
+}
+
+// Hele søket med reserveplaner: strengt først, så uten farge/størrelse, så uten ukjente ord.
+export function smartSearch<T extends Product>(products: T[], q: SmartQuery, priceOf: (p: T) => number): { hits: T[]; exact: boolean } {
+  // Uten noe å filtrere på (bare ukjente ord som «jbl») skal vi ikke vise hele katalogen.
+  const filters = q.groups.some((g) => !g.unknown && !g.soft) || q.styles.length > 0 || q.minPrice !== null || q.maxPrice !== null || q.gender !== null;
+  for (const level of filters ? [0, 1, 2] : [0, 1]) {
+    const hits = products.filter((p) => matchesSmartQuery(p, q, priceOf(p), level));
+    if (hits.length) return { hits, exact: level === 0 };
+  }
+  return { hits: [], exact: false };
 }
