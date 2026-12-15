@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const drops = await listDrops({ store, userId });
   // Sender varsler for drops som nettopp har sluppet, etter at svaret er sendt.
   // (Cron-jobben i /api/cron/price-alerts tar resten én gang i døgnet.)
-  if (drops.some((d) => new Date(d.releaseAt).getTime() <= Date.now())) {
+  if (drops.some((d) => d.releaseAt && new Date(d.releaseAt).getTime() <= Date.now())) {
     after(() => sendDueDropAlerts().catch((err) => console.error("Drop-varsler feilet:", err)));
   }
   return NextResponse.json({ drops });

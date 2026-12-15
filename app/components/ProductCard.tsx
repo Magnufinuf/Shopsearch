@@ -27,6 +27,7 @@ export type CardProduct = {
   boosted?: boolean;
   recommended?: boolean;
   tags?: string[];
+  drop?: { label: string; releaseAt?: string; comingSoon: boolean };
 };
 
 const NEW_DAYS = 14;
@@ -85,7 +86,7 @@ export default function ProductCard({
   const { isSaved, toggle } = useSavedProducts();
   const saved = isSaved(p.id);
   const discount = discountOf(p, currencyInfo);
-  const drop = dropLabel(p.tags);
+  const drop = p.drop?.comingSoon ? t("KOMMER SNART") : p.drop?.label || dropLabel(p.tags);
   return (
     // Hjertet ligger ved siden av lenken (ikke inni), så et trykk på det ikke åpner butikken.
     <div className="sc-card" style={{ position: "relative", width, flexShrink: 0 }}>

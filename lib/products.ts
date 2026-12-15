@@ -3,6 +3,8 @@ import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { detectStyles } from "@/lib/styles";
 import { compareAt } from "@/lib/categories";
+import { detectDrop } from "@/lib/drop-detect";
+import { sendDueDropAlerts, syncAutoDrops } from "@/lib/drops";
 import { ShopifyError, shopifyGraphQL } from "@/lib/shopify";
 import { fetchWooProducts, isShopifyDomain } from "@/lib/woocommerce";
 import { fetchWixProducts, isWixStore } from "@/lib/wix";
@@ -202,8 +204,9 @@ async function fetchProductsForStore(store: Store) {
     }
   }
 
-  // Utsolgt = ingen varianter kan kjøpes. Uten lagerdata (stock mangler) vises produktet.
-  const products = nodes.filter((p) => !p.stock || p.stock.nodes.some((v) => v.availableForSale)).map((p) => {
+  // available = noen varianter kan kjøpes. Uten lagerdata (stock mangler) er den ukjent.
+  // Utsolgte produkter fjernes i loadAllProducts, med mindre de er en kommende drop.
+  const products = nodes.map((p) => {
     const description = p.description || "";
     const price = parseFloat(p.variants.nodes[0]?.price ?? "0");
     return {
@@ -213,6 +216,8 @@ async function fetchProductsForStore(store: Store) {
       compareAtPrice: compareAt(price, p.variants.nodes[0]?.compareAtPrice),
       localPrices: localPrices(p.variants.nodes[0]),
       localCompareAt: localPrices(p.variants.nodes[0], true),
+      available: p.stock ? p.stock.nodes.some((v) => v.availableForSale) : undefined,
+      description,
       currency,
       category: p.productType,
       vendor: store.display_name || p.vendor,
@@ -268,10 +273,27 @@ async function loadAllProducts() {
   ]);
   // Scavenger Boost: produktene merkes, så søk og forside kan vise dem først (med «Fremhevet»).
   const boosted = new Set(list.filter((s) => isBoostActive(s.boosted_until)).map((s) => s.store_domain));
-  const products = [...results.flatMap((r) => r.products), ...manual].map((p) =>
-    !p.storeDomain ? p : { ...p, ...(boosted.has(p.storeDomain) && { boosted: true }), ...(RECOMMENDED_STORES.includes(p.storeDomain) && { recommended: true }) }
-  );
-  return { products, failed: !!error || results.some((r) => r.failed) };
+  const products = [...results.flatMap((r) => r.products), ...manual]
+    .map((raw) => {
+      // Drops finnes automatisk i produktdataene. Utsolgte produkter skjules, men ikke kommende drops.
+      const { available, description, ...p } = raw as typeof raw & { available?: boolean; description?: string };
+      const drop = detectDrop({ title: p.title, tags: p.tags, category: p.category, description, available });
+      if (available === false && !drop?.comingSoon) return null;
+      return {
+        ...p,
+        ...(drop && { drop }),
+        ...(p.storeDomain && boosted.has(p.storeDomain) && { boosted: true }),
+        ...(p.storeDomain && RECOMMENDED_STORES.includes(p.storeDomain) && { recommended: true }),
+      };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
+  const failed = !!error || results.some((r) => r.failed);
+  // Hold de automatiske dropsene i databasen i takt med produktene (bare når alle butikkene svarte).
+  if (!failed) {
+    await syncAutoDrops(products).catch((err) => console.error("Synk av drops feilet:", err));
+    await sendDueDropAlerts().catch((err) => console.error("Drop-varsler feilet:", err));
+  }
+  return { products, failed };
 }
 
 // Alle produkter fra alle butikker, mellomlagret så søket går raskt.
@@ -283,7 +305,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v11"],
+  ["all-products-v12"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 

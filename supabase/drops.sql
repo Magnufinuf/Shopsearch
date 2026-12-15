@@ -21,6 +21,13 @@ create table if not exists drop_alerts (
   primary key (drop_id, user_id)
 );
 
+-- Drops Scavenger finner automatisk i produktdataene (source_key = "product:<id>").
+-- release_at er tom når butikken ikke har skrevet dato («Kommer snart»).
+alter table drops add column if not exists source_key text;
+alter table drops add column if not exists hidden boolean not null default false;
+alter table drops alter column release_at drop not null;
+create unique index if not exists drops_source_key_idx on drops (source_key);
+
 -- Bare serveren (med den hemmelige nøkkelen) kommer til.
 alter table drops enable row level security;
 alter table drop_alerts enable row level security;

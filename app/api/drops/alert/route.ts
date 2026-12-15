@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   }
   const { data: drop } = await supabase.from("drops").select("release_at").eq("id", dropId).maybeSingle();
   if (!drop) return NextResponse.json({ error: "Fant ikke dropen." }, { status: 404 });
-  if (new Date(drop.release_at).getTime() <= Date.now()) return NextResponse.json({ error: "Dropen er allerede ute." }, { status: 400 });
+  if (drop.release_at && new Date(drop.release_at).getTime() <= Date.now()) return NextResponse.json({ error: "Dropen er allerede ute." }, { status: 400 });
   const { error } = await supabase.from("drop_alerts").upsert({ drop_id: dropId, user_id: userId }, { onConflict: "drop_id,user_id", ignoreDuplicates: true });
   if (error) return NextResponse.json({ error: "Kunne ikke lagre varselet." }, { status: 500 });
   return NextResponse.json({ subscribed: true });

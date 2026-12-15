@@ -14,7 +14,8 @@ export type DropInfo = {
   description: string | null;
   image: string | null;
   url: string | null;
-  releaseAt: string;
+  releaseAt: string | null; // null = «Kommer snart», butikken har ikke satt dato
+  auto?: boolean;
   subscribed?: boolean;
 };
 
@@ -46,11 +47,13 @@ export default function DropCard({ drop, width, showStore = true }: { drop: Drop
   const [subscribed, setSubscribed] = useState(!!drop.subscribed);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const release = new Date(drop.releaseAt).getTime();
-  const released = now !== null && now >= release;
-  const left = parts(now === null ? 0 : release - now);
+  const release = drop.releaseAt ? new Date(drop.releaseAt).getTime() : null;
+  const released = now !== null && release !== null && now >= release;
+  const left = parts(now === null || release === null ? 0 : release - now);
   const link = drop.url ? withTracking(drop.url) : storePath(drop.storeDomain);
-  const when = new Date(drop.releaseAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = drop.releaseAt
+    ? new Date(drop.releaseAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+    : t("Dato kommer");
 
   async function toggleAlert() {
     setBusy(true);
@@ -87,11 +90,11 @@ export default function DropCard({ drop, width, showStore = true }: { drop: Drop
           <img src={drop.image} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", filter: released ? undefined : "brightness(0.7)" }} />
         )}
         <span style={{ position: "absolute", top: 8, left: 8, padding: "3px 8px", borderRadius: 999, fontSize: 11, fontWeight: 700, letterSpacing: 0.3, backgroundColor: released ? "#1f9d55" : "#111", color: "white" }}>
-          {released ? t("UTE NÅ") : "DROP"}
+          {released ? t("UTE NÅ") : release === null ? t("KOMMER SNART") : "DROP"}
         </span>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "28px 10px 10px", background: "linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0))" }}>
-          {now === null ? (
-            <span style={{ fontSize: 13, opacity: 0.85 }}>{when}</span>
+          {now === null || release === null ? (
+            <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.9 }}>{when}</span>
           ) : released ? (
             <span style={{ fontSize: 14, fontWeight: 700 }}>{t("Se dropen")} →</span>
           ) : (

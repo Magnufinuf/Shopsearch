@@ -111,7 +111,7 @@ export async function fetchWooProducts(store: WooStore) {
   }
 
   const products = raw
-    .filter((p) => p.status === "publish" && p.catalog_visibility !== "hidden" && p.permalink && p.stock_status !== "outofstock")
+    .filter((p) => p.status === "publish" && p.catalog_visibility !== "hidden" && p.permalink)
     .map((p) => {
       const category = p.categories?.[0]?.name || "";
       const tags = (p.tags || []).map((t) => t.name);
@@ -121,6 +121,9 @@ export async function fetchWooProducts(store: WooStore) {
         title: p.name,
         price: parseFloat(p.price || "0") || 0,
         compareAtPrice: compareAt(parseFloat(p.price || "0") || 0, p.regular_price),
+        // Utsolgte fjernes i lib/products.ts, med mindre de er en kommende drop.
+        available: p.stock_status !== "outofstock",
+        description,
         currency,
         category,
         vendor: store.display_name || domain,

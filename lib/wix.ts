@@ -59,6 +59,7 @@ type WixProduct = {
   url: string;
   price: number;
   compareAtPrice?: number;
+  available?: boolean;
   currency: string;
   image: string;
   description: string;
@@ -92,7 +93,6 @@ async function fetchV3(siteId: string, apiKey: string): Promise<WixProduct[]> {
       await wixPost(siteId, apiKey, "/stores/v3/products/query", { query, fields });
     for (const p of data.products || []) {
       if (!p.id || !p.name || p.visible === false) continue;
-      if (p.inventory?.availabilityStatus === "OUT_OF_STOCK") continue;
       const url = typeof p.url === "string" ? p.url : p.url?.url || "";
       const image = p.media?.main?.image;
       out.push({
@@ -101,6 +101,7 @@ async function fetchV3(siteId: string, apiKey: string): Promise<WixProduct[]> {
         url,
         price: parseFloat(p.actualPriceRange?.minValue?.amount || "0") || 0,
         compareAtPrice: compareAt(parseFloat(p.actualPriceRange?.minValue?.amount || "0") || 0, p.compareAtPriceRange?.minValue?.amount),
+        available: p.inventory?.availabilityStatus === "OUT_OF_STOCK" ? false : undefined,
         currency: p.currency || "NOK",
         image: image?.url || (image?.id ? `https://static.wixstatic.com/media/${image.id}` : ""),
         description: p.plainDescription || "",
@@ -137,7 +138,6 @@ async function fetchV1(siteId: string, apiKey: string): Promise<WixProduct[]> {
     const items = data.products || [];
     for (const p of items) {
       if (!p.id || !p.name || p.visible === false) continue;
-      if (p.stock?.inStock === false) continue;
       const base = (p.productPageUrl?.base || "").replace(/\/$/, "");
       const path = p.productPageUrl?.path || "";
       out.push({
@@ -146,6 +146,7 @@ async function fetchV1(siteId: string, apiKey: string): Promise<WixProduct[]> {
         url: base && path ? `${base}${path.startsWith("/") ? "" : "/"}${path}` : "",
         price: p.priceData?.discountedPrice ?? p.priceData?.price ?? 0,
         compareAtPrice: compareAt(p.priceData?.discountedPrice ?? p.priceData?.price ?? 0, p.priceData?.price),
+        available: p.stock?.inStock === false ? false : undefined,
         currency: p.priceData?.currency || "NOK",
         image: p.media?.mainMedia?.image?.url || "",
         description: (p.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
@@ -195,6 +196,8 @@ export async function fetchWixProducts(store: WixStore) {
         title: p.name,
         price: p.price,
         compareAtPrice: p.compareAtPrice,
+        available: p.available,
+        description,
         currency: p.currency,
         category: "",
         vendor: store.display_name || p.brand || domain,
