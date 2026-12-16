@@ -54,7 +54,7 @@ export async function listDrops(opts: { store?: string; userId?: string | null }
     getStoreProfiles(domains),
     supabase.from("stores").select("*").in("store_domain", domains),
   ]);
-  const hidden = new Set((stores || []).filter((s) => s.approved === false).map((s) => s.store_domain));
+  const hidden = new Set((stores || []).filter((s) => s.approved === false || s.hidden === true).map((s) => s.store_domain));
   const known = new Set((stores || []).map((s) => s.store_domain));
 
   let subscribed = new Set<number>();
