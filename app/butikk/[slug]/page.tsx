@@ -11,7 +11,7 @@ type Props = { params: Promise<{ slug: string }> };
 async function loadStore(slug: string) {
   const domain = domainFromSlug(slug);
   const { data } = await supabase.from("stores").select("*").eq("store_domain", domain).maybeSingle();
-  if (!data || data.approved === false) return null;
+  if (!data || data.approved === false || data.hidden === true) return null;
   const name = data.display_name?.trim() || fallbackStoreName(domain);
   return { domain, name, logo: (data.logo_url as string | null) || null };
 }
