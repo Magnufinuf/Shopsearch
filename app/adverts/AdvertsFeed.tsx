@@ -204,6 +204,32 @@ export default function AdvertsFeed() {
   const [currency, setCurrency] = useState<CurrencyInfo | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
+  // Mus-hjul: gå én annonse om gangen. Uten dette snapper «mandatory» tilbake
+  // ved små scroll-steg, så PC-brukere sitter fast på første annonse.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    let locked = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 2) return;
+      e.preventDefault();
+      // Trackpad sender mange hendelser etter hverandre: vent til de stopper.
+      clearTimeout(timer);
+      timer = setTimeout(() => { locked = false; }, 250);
+      if (locked) return;
+      locked = true;
+      const h = el.clientHeight;
+      const next = Math.max(0, Math.round(el.scrollTop / h) + (e.deltaY > 0 ? 1 : -1));
+      el.scrollTo({ top: next * h, behavior: "smooth" });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [loading]);
+
   useEffect(() => {
     // ?annonse=ID (fra en delt lenke): vis den annonsen først.
     const sharedId = new URLSearchParams(window.location.search).get("annonse");
