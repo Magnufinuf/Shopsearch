@@ -14,6 +14,16 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  // Annonser fra butikker som er avinstallert, skjult eller ikke godkjent vises ikke.
+  const domains = Array.from(new Set((data || []).map((a) => a.store_domain).filter(Boolean)));
+  const { data: storeRows } = domains.length
+    ? await supabase.from("stores").select("store_domain, hidden, approved").in("store_domain", domains)
+    : { data: [] as { store_domain: string; hidden: boolean | null; approved: boolean | null }[] };
+  const visibleDomains = new Set(
+    (storeRows || []).filter((s) => s.hidden !== true && s.approved !== false).map((s) => s.store_domain)
+  );
+  const visibleAdverts = (data || []).filter((a) => visibleDomains.has(a.store_domain));
+
   // Antall kommentarer per annonse. Feiler stille (f.eks. før tabellen finnes), så feeden alltid virker.
   const counts = new Map<string, number>();
   const { data: comments } = await supabase.from("advert_comments").select("advert_id");
@@ -23,13 +33,13 @@ export async function GET() {
   }
 
   // Produktannonser får pris, stil og kjønn fra produktet, så de kan filtreres.
-  const hasProducts = (data || []).some((a) => a.product_url);
+  const hasProducts = visibleAdverts.some((a) => a.product_url);
   const products = hasProducts ? await getAllProducts().catch(() => []) : [];
   const byUrl = new Map(products.map((p) => [p.url, p]));
-  const profiles = await getStoreProfiles((data || []).map((a) => a.store_domain));
+  const profiles = await getStoreProfiles(visibleAdverts.map((a) => a.store_domain));
 
   return NextResponse.json({
-    adverts: (data || []).map((a) => {
+    adverts: visibleAdverts.map((a) => {
       const product = a.product_url ? byUrl.get(a.product_url) : undefined;
       return {
         ...a,
