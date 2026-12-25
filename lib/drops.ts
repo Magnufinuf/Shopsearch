@@ -4,6 +4,7 @@ import { getStoreProfiles, fallbackStoreName } from "./store-names";
 import { escapeHtml, sendEmail } from "./email";
 import { APP_URL } from "./app-url";
 import { storePath } from "./store-slug";
+import { isBlockedStore } from "./store-visibility";
 
 export type Drop = {
   id: number;
@@ -55,6 +56,7 @@ export async function listDrops(opts: { store?: string; userId?: string | null }
     supabase.from("stores").select("*").in("store_domain", domains),
   ]);
   const hidden = new Set((stores || []).filter((s) => s.approved === false || s.hidden === true).map((s) => s.store_domain));
+  for (const d of domains) if (isBlockedStore(d)) hidden.add(d);
   const known = new Set((stores || []).map((s) => s.store_domain));
 
   let subscribed = new Set<number>();

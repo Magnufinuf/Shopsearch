@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { getAllProducts } from "@/lib/products";
 import { detectGender } from "@/lib/categories";
 import { fallbackStoreName, getStoreProfiles } from "@/lib/store-names";
+import { isBlockedStore } from "@/lib/store-visibility";
 
 export async function GET() {
   const { data, error } = await supabase
@@ -20,7 +21,9 @@ export async function GET() {
     ? await supabase.from("stores").select("store_domain, hidden, approved").in("store_domain", domains)
     : { data: [] as { store_domain: string; hidden: boolean | null; approved: boolean | null }[] };
   const visibleDomains = new Set(
-    (storeRows || []).filter((s) => s.hidden !== true && s.approved !== false).map((s) => s.store_domain)
+    (storeRows || [])
+      .filter((s) => s.hidden !== true && s.approved !== false && !isBlockedStore(s.store_domain))
+      .map((s) => s.store_domain)
   );
   const visibleAdverts = (data || []).filter((a) => visibleDomains.has(a.store_domain));
 

@@ -13,6 +13,7 @@ import { isBoostActive } from "@/lib/boost";
 import { fetchSiteProducts, isSiteStore } from "@/lib/site-products";
 import { ensureWebhooks } from "@/lib/shopify-webhooks";
 import { getStoreToken } from "@/lib/shopify-token";
+import { isBlockedStore } from "@/lib/store-visibility";
 
 type Store = {
   store_domain: string;
@@ -266,7 +267,7 @@ const RECOMMENDED_STORES = ["wf8ihq-tx.myshopify.com"]; // Skarvet
 async function loadAllProducts() {
   const { data: stores, error } = await supabase.from("stores").select("*").or("hidden.is.null,hidden.eq.false");
   // Nye butikker vises først når de er godkjent (supabase/godkjenning.sql). Før kolonnen finnes vises alle.
-  const list = ((stores || []) as Store[]).filter((s) => s.approved !== false);
+  const list = ((stores || []) as Store[]).filter((s) => s.approved !== false && !isBlockedStore(s.store_domain));
   const [results, manual] = await Promise.all([
     Promise.all(list.map(fetchProductsForStore)),
     loadManualProducts(new Map(list.map((s) => [s.store_domain, s.display_name]))),
@@ -305,7 +306,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v13"],
+  ["all-products-v14"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 
