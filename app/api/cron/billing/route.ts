@@ -1,3 +1,4 @@
+import { SUBSCRIPTION_KR } from "@/lib/plan";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
@@ -26,7 +27,7 @@ async function sendReminders(freeUntil: Date): Promise<{ daysLeft: number; sent:
       daysLeft === 1 ? "Gratisperioden på Scavenger slutter i morgen" : `Gratisperioden på Scavenger slutter om ${daysLeft} dager`,
       `<p>Hei ${name}!</p>
        <p>Gratisperioden på Scavenger slutter <strong>${escapeHtml(date)}</strong>${daysLeft === 1 ? " (i morgen)" : ` (om ${daysLeft} dager)`}.</p>
-       <p>Etter det betaler dere enten <strong>4 % av salgene</strong> som kommer fra Scavenger, eller <strong>299 kr/mnd</strong> i fast pris.
+       <p>Etter det betaler dere enten <strong>4 % av salgene</strong> som kommer fra Scavenger, eller <strong>${SUBSCRIPTION_KR} kr/mnd</strong> i fast pris.
        Gjør dere ingenting, gjelder 4 %, og faktura sendes på e-post den 1. hver måned.</p>
        <p><a href="${APP_URL}/admin">Velg plan eller se salgene deres i administrasjonen</a></p>
        <p>Vil dere ikke fortsette, kan dere koble fra i administrasjonen før datoen. Da betaler dere ingenting.</p>
@@ -40,7 +41,7 @@ async function sendReminders(freeUntil: Date): Promise<{ daysLeft: number; sent:
 // Kjøres av Vercel Cron hver dag (vercel.json):
 // - i gratisperioden: e-post til butikkene 30, 10, 5, 3, 2 og 1 dag før den slutter (LAUNCH_DATE + 3 måneder)
 // - den 1. i måneden etter gratisperioden: fakturerer 4 % av forrige måneds salg via Scavenger med Stripe,
-//   for butikker som ikke har 299 kr-abonnementet.
+//   for butikker som ikke har fast abonnement.
 // Shopify-butikker faktureres av Shopify (kommer når appen kan lese ordrer), så de hoppes over her.
 export const maxDuration = 60;
 
@@ -110,7 +111,7 @@ export async function GET(request: NextRequest) {
         continue;
       }
       if (store.subscribed) {
-        report.push({ store: domain, result: "har 299 kr-abonnement" });
+        report.push({ store: domain, result: "har fast abonnement" });
         continue;
       }
       const { data: already } = await supabase.from("commission_invoices").select("id").eq("store_domain", domain).eq("month", month).maybeSingle();

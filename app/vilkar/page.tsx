@@ -1,3 +1,5 @@
+import { SUBSCRIPTION_KR } from "@/lib/plan";
+import { FOUNDING_SLOTS } from "@/lib/pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { H2, LegalPage } from "../components/LegalPage";
@@ -81,12 +83,16 @@ export default function VilkarPage() {
         lansering hvis det er senere. Vi gir beskjed før gratisperioden slutter.
       </p>
       <p>
+        <strong>Gratis for alltid:</strong> De {FOUNDING_SLOTS} første godkjente butikkene som koblet seg til fra og med 28. november
+        2026, betaler verken provisjon eller abonnement så lenge de er koblet til. Ledige plasser vises der du kobler til butikken.
+      </p>
+      <p>
         <strong>Etter gratisperioden</strong> velger butikken én av disse:
       </p>
       <ul>
         <li>4 % provisjon av salg som kommer via Scavenger, eller</li>
         <li>
-          299 kr per måned i fast abonnement. Dette gjelder butikker med under 300 salg via Scavenger per måned. Over det
+          {SUBSCRIPTION_KR} kr per måned i fast abonnement. Dette gjelder butikker med under 300 salg via Scavenger per måned. Over det
           gjelder provisjon.
         </li>
       </ul>

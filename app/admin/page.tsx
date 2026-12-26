@@ -1,5 +1,6 @@
 "use client";
 
+import { SUBSCRIPTION_KR } from "@/lib/plan";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -210,7 +211,7 @@ function AdminContent() {
         )}
         {!isFree && subscribed === true && (
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(74,222,128,0.15)", color: "#4ade80", fontSize: 13, padding: "6px 14px", borderRadius: 999 }}>
-            ✓ Abonnement aktivt (299 kr/mnd)
+            ✓ Abonnement aktivt ({SUBSCRIPTION_KR} kr/mnd)
           </span>
         )}
         {!isFree && subscribed === false && (
@@ -229,7 +230,7 @@ function AdminContent() {
       {/* Nøkkeltall */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginBottom: 24 }}>
         <StatCard label="Produkter" value={String(products.length)} />
-        <StatCard label="Plan" value={isFree ? "Gratis" : subscribed ? "299 kr/mnd" : "4% provisjon"} />
+        <StatCard label="Plan" value={isFree ? "Gratis" : subscribed ? `${SUBSCRIPTION_KR} kr/mnd` : "4% provisjon"} />
       </div>
 
       <StatsPanel productTitles={Object.fromEntries(products.map((p) => [p.shopifyProductId, p.title]))} />
@@ -334,7 +335,7 @@ function AdminContent() {
           {!isFree && subscribed === false && (
             <Panel title="Abonnement">
               <p style={{ opacity: 0.75, marginBottom: 14, fontSize: 14, lineHeight: 1.5 }}>
-                299 kr/mnd (for butikker under 300 salg via Scavenger per måned). Uten abonnement tar vi 4% provisjon per salg i stedet.
+                {SUBSCRIPTION_KR} kr/mnd (for butikker under 300 salg via Scavenger per måned). Uten abonnement tar vi 4% provisjon per salg i stedet.
               </p>
               <button onClick={startCheckout} disabled={checkoutLoading} style={{ padding: "10px 20px", borderRadius: 10, backgroundColor: "var(--primary)", color: "white", border: "none", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
                 {checkoutLoading ? "Laster..." : "Start abonnement"}
