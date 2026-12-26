@@ -1,3 +1,4 @@
+import { SUBSCRIPTION_KR } from "@/lib/plan";
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { getSessionShop, notLoggedIn } from "@/lib/session";
@@ -67,12 +68,14 @@ export async function POST() {
     );
   }
 
-  const priceId = process.env.STRIPE_PRICE_ID;
   const secretKey = process.env.STRIPE_SECRET_KEY;
 
   const params = new URLSearchParams();
   params.append("mode", "subscription");
-  params.append("line_items[0][price]", priceId!);
+  params.append("line_items[0][price_data][currency]", "nok");
+  params.append("line_items[0][price_data][unit_amount]", String(SUBSCRIPTION_KR * 100));
+  params.append("line_items[0][price_data][recurring][interval]", "month");
+  params.append("line_items[0][price_data][product_data][name]", "Scavenger-abonnement");
   params.append("line_items[0][quantity]", "1");
   params.append(
     "success_url",
