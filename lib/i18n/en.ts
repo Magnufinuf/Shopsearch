@@ -6,6 +6,7 @@ import { EN_ACCOUNT } from "./en-account";
 import { EN_OUTFIT } from "./en-outfit";
 import { EN_ALERTS } from "./en-alerts";
 import { EN_SWIPE } from "./en-swipe";
+import { EN_STORES } from "./en-stores";
 
 export const EN: Record<string, string> = {
   ...EN_COMMON,
@@ -15,4 +16,5 @@ export const EN: Record<string, string> = {
   ...EN_OUTFIT,
   ...EN_ALERTS,
   ...EN_SWIPE,
+  ...EN_STORES,
 };
