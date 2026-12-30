@@ -302,7 +302,7 @@ export default function Home() {
           alt="Scavenger"
           style={{ width: 72, height: 72, objectFit: "contain" }}
         />
-        <h1 className="text-4xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+        <h1 className="sc-logo-text" style={{ fontSize: "clamp(86px, 9vw, 112px)", lineHeight: 1, color: "var(--foreground)" }}>
           Scavenger
         </h1>
         <p className="max-w-md text-lg" style={{ color: "var(--foreground)", opacity: 0.7 }}>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces, Inter, Italianno } from "next/font/google";
 import "./globals.css";
 import Sidebar from "./components/Sidebar";
 import ThemeInit from "./components/ThemeInit";
@@ -15,6 +15,13 @@ const fraunces = Fraunces({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
+});
+
+// Bare til navnet Scavenger.
+const logoFont = Italianno({
+  subsets: ["latin"],
+  variable: "--font-logo",
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -75,7 +82,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="no" className={`h-full antialiased ${fraunces.variable} ${inter.variable}`}>
+    <html lang="no" className={`h-full antialiased ${fraunces.variable} ${inter.variable} ${logoFont.variable}`}>
       <body className="min-h-full flex">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <ThemeInit />
