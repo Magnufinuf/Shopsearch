@@ -83,11 +83,11 @@ export async function POST(request: Request) {
   if (await wantsEmail("notify_shares", { email })) await sendEmail(
     email,
     `${sender.username} sendte deg noe på Scavenger`,
-    `<div style="font-family:Arial,sans-serif;font-size:16px;color:#3A2A1F;line-height:1.5">
+    `<div style="font-family:Arial,sans-serif;font-size:16px;color:#14211B;line-height:1.5">
       <p><strong>${escapeHtml(sender.username)}</strong> tenkte du ville like denne fra <strong>${escapeHtml(store)}</strong>:</p>
-      ${message ? `<p style="padding:12px 16px;background:#FBF3EC;border-radius:12px">«${escapeHtml(message)}»</p>` : ""}
+      ${message ? `<p style="padding:12px 16px;background:#E6E9E6;border-radius:12px">«${escapeHtml(message)}»</p>` : ""}
       ${advert.caption ? `<p>${escapeHtml(advert.caption)}</p>` : ""}
-      <p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#C1502E;color:white;border-radius:12px;text-decoration:none;font-weight:bold">Se annonsen</a></p>
+      <p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#0C4A36;color:white;border-radius:12px;text-decoration:none;font-weight:bold">Se annonsen</a></p>
       <p style="font-size:13px;color:#8a7a6d">Logger du inn på Scavenger med denne e-postadressen, finner du alt du får tilsendt under Min side.</p>
     </div>`
   );

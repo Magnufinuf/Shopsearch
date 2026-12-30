@@ -61,7 +61,7 @@ export default function Sidebar() {
   const logo = (
     <Link href="/" onClick={close} style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <img src="/logo.png" alt="Scavenger" style={{ width: 32, height: 32, objectFit: "contain" }} />
-      <span style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 22, fontWeight: 600, color: "var(--primary)" }}>
+      <span style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 700, lineHeight: 1, textTransform: "uppercase", color: "var(--foreground)" }}>
         Scavenger
       </span>
     </Link>
@@ -79,7 +79,7 @@ export default function Sidebar() {
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         {unread > 0 && (
-          <span style={{ position: "absolute", top: 4, right: 4, width: 10, height: 10, borderRadius: 999, backgroundColor: "#e05252" }} />
+          <span style={{ position: "absolute", top: 4, right: 4, width: 10, height: 10, borderRadius: "var(--pill)", backgroundColor: "#e05252" }} />
         )}
       </button>
     </header>
@@ -114,7 +114,7 @@ export default function Sidebar() {
           >
             {t(item.label)}
             {item.href === "/min-side" && unread > 0 && (
-              <span style={{ marginLeft: 8, backgroundColor: "#e05252", color: "white", borderRadius: 999, fontSize: 11, padding: "1px 7px", fontWeight: 600 }}>
+              <span style={{ marginLeft: 8, backgroundColor: "#e05252", color: "white", borderRadius: "var(--pill)", fontSize: 11, padding: "1px 7px", fontWeight: 600 }}>
                 {unread}
               </span>
             )}

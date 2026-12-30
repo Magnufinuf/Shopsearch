@@ -172,7 +172,7 @@ function CategoryChip({ label, active, onClick }: { label: string; active: boole
       style={{
         flexShrink: 0,
         padding: "7px 14px",
-        borderRadius: 999,
+        borderRadius: "var(--pill)",
         border: "none",
         fontSize: 13,
         fontWeight: 600,
@@ -318,7 +318,7 @@ export default function AdvertsFeed() {
             <button
               onClick={() => setFilterOpen(true)}
               aria-label={t("Filter")}
-              style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", backgroundColor: filterCount ? "white" : "rgba(255,255,255,0.18)", color: filterCount ? "#111" : "white", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
+              style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: "var(--pill)", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", backgroundColor: filterCount ? "white" : "rgba(255,255,255,0.18)", color: filterCount ? "#111" : "white", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
             >
               <FilterIcon size={16} strokeWidth={2.2} />
               {t("Filter")}{filterCount ? ` (${filterCount})` : ""}
@@ -334,7 +334,7 @@ export default function AdvertsFeed() {
           {visible.length === 0 && (
             <div style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, color: "white", textAlign: "center", padding: 24 }}>
               <p style={{ margin: 0, opacity: 0.8 }}>{t("Ingen annonser passer filteret ditt.")}</p>
-              <button onClick={() => changeFilters(NO_FILTERS)} style={{ padding: "9px 18px", borderRadius: 999, border: "none", backgroundColor: "white", color: "#111", fontWeight: 600, cursor: "pointer" }}>
+              <button onClick={() => changeFilters(NO_FILTERS)} style={{ padding: "9px 18px", borderRadius: "var(--pill)", border: "none", backgroundColor: "white", color: "#111", fontWeight: 600, cursor: "pointer" }}>
                 {t("Nullstill filter")}
               </button>
             </div>

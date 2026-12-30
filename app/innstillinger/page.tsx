@@ -15,7 +15,7 @@ import UsernameForm from "../components/UsernameForm";
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "20px 24px", marginBottom: 20 }}>
-      <h2 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 14 }}>
+      <h2 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 14 }}>
         {title}
       </h2>
       {children}
@@ -60,7 +60,7 @@ function Segmented<T extends string>({ options, value, onChange }: { options: { 
           onClick={() => onChange(o.value)}
           style={{
             padding: "8px 14px",
-            borderRadius: 999,
+            borderRadius: "var(--pill)",
             border: "1px solid var(--border)",
             backgroundColor: value === o.value ? "var(--primary)" : "transparent",
             color: value === o.value ? "white" : "var(--foreground)",
@@ -166,7 +166,7 @@ export default function InnstillingerPage() {
 
   return (
     <main style={{ padding: "48px 24px", maxWidth: 640, margin: "0 auto" }}>
-      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 28, fontWeight: 600, marginBottom: 24 }}>
+      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 28, fontWeight: 600, marginBottom: 24 }}>
         {t("Innstillinger")}
       </h1>
 

@@ -74,7 +74,7 @@ export default function FrontSwipe({ products, currencyInfo }: { products: Taste
           >
             <HeartIcon size={36} filled />
             <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{t("Du likte {n} av {antall}", { n: likes, antall: products.length })}</p>
-            <Link href="/swipe" className="rounded-full px-5 py-3 font-medium text-white" style={{ backgroundColor: "var(--primary)", fontSize: 15 }}>
+            <Link href="/swipe" className="rounded-lg px-5 py-3 font-medium text-white" style={{ backgroundColor: "var(--primary)", fontSize: 15 }}>
               {t("Se mer i Swipe →")}
             </Link>
           </div>

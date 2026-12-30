@@ -28,10 +28,10 @@ export default function ForYouConsent() {
         {t("Da husker nettleseren din hvilke produkter du trykker på og lagrer, og viser lignende produkter i «For deg». Det lagres bare på enheten din, og du kan skru det av under Innstillinger.")}
       </p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button type="button" onClick={() => setForYouChoice(true)} style={{ padding: "9px 18px", borderRadius: 999, border: "none", backgroundColor: "var(--primary)", color: "white", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+        <button type="button" onClick={() => setForYouChoice(true)} style={{ padding: "9px 18px", borderRadius: "var(--pill)", border: "none", backgroundColor: "var(--primary)", color: "white", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
           {t("Ja, slå på")}
         </button>
-        <button type="button" onClick={() => setForYouChoice(false)} style={{ padding: "9px 18px", borderRadius: 999, border: "1px solid var(--border)", background: "none", color: "var(--foreground)", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+        <button type="button" onClick={() => setForYouChoice(false)} style={{ padding: "9px 18px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "none", color: "var(--foreground)", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
           {t("Nei takk")}
         </button>
       </div>

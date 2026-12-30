@@ -302,8 +302,8 @@ export default function Home() {
           alt="Scavenger"
           style={{ width: 72, height: 72, objectFit: "contain" }}
         />
-        <h1 className="text-4xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
-          Don&apos;t search. Ask.
+        <h1 className="sc-hero" style={{ color: "var(--foreground)" }}>
+          Find the good stuff.
         </h1>
         <p className="max-w-md text-lg" style={{ color: "var(--foreground)", opacity: 0.7 }}>
           {t("Fortell oss hva du leter etter, så finner vi de beste alternativene.")}
@@ -329,7 +329,7 @@ export default function Home() {
             aria-autocomplete="list"
             aria-controls="search-suggestions"
             placeholder={t("F.eks. noe varmt til vinteren under 1000 kr")}
-            className="min-w-0 flex-1 rounded-full border px-5 py-3 text-base outline-none"
+            className="min-w-0 flex-1 rounded-lg border px-5 py-3 text-base outline-none"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--background)",
@@ -339,8 +339,8 @@ export default function Home() {
           <label
             title={t("Søk med bilde")}
             aria-label={t("Søk med bilde")}
-            className="flex items-center justify-center rounded-full border"
-            style={{ width: 48, flexShrink: 0, borderColor: "var(--border)", color: "var(--foreground)", cursor: "pointer" }}
+            className="flex items-center justify-center rounded-lg border"
+            style={{ width: 48, flexShrink: 0, borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--foreground)", cursor: "pointer" }}
           >
             <CameraIcon size={22} />
             <input
@@ -356,7 +356,7 @@ export default function Home() {
           </label>
           <button
             type="submit"
-            className="shrink-0 rounded-full px-5 py-3 font-medium text-white transition-colors"
+            className="shrink-0 rounded-lg px-5 py-3 font-medium text-white transition-colors"
             style={{ backgroundColor: "var(--primary)" }}
           >
             {t("Søk")}
@@ -380,9 +380,10 @@ export default function Home() {
               href={`/kategori/${c.slug}`}
               style={{
                 padding: "6px 14px",
-                borderRadius: 999,
-                border: "1px solid var(--border)",
-                fontSize: 13,
+                borderRadius: "var(--pill)",
+                backgroundColor: "var(--surface)",
+                fontSize: 14,
+                fontWeight: 500,
                 textDecoration: "none",
                 color: "var(--foreground)",
               }}
@@ -404,7 +405,7 @@ export default function Home() {
                   onClick={() => searchStyle(s.label)}
                   style={{
                     padding: "6px 14px",
-                    borderRadius: 999,
+                    borderRadius: "var(--pill)",
                     border: "1px solid var(--primary)",
                     backgroundColor: "transparent",
                     color: "var(--primary)",
@@ -564,7 +565,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
             <button
               type="button"
               onClick={() => setExploreCount((n) => n + EXPLORE_PAGE)}
-              style={{ display: "block", margin: "20px auto 0", padding: "10px 22px", borderRadius: 999, border: "1px solid var(--border)", background: "none", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
+              style={{ display: "block", margin: "20px auto 0", padding: "10px 22px", borderRadius: "var(--pill)", border: "1px solid var(--border)", background: "none", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
             >
               {t("Vis flere")}
             </button>

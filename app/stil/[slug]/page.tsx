@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const chip: React.CSSProperties = {
   padding: "6px 14px",
-  borderRadius: 999,
+  borderRadius: "var(--pill)",
   border: "1px solid var(--border)",
   fontSize: 13,
   color: "var(--foreground)",
@@ -41,7 +41,7 @@ export default async function StilPage({ params }: { params: Promise<{ slug: str
       <Link href="/" style={{ fontSize: 14, color: "var(--primary)" }}>
         ← Scavenger
       </Link>
-      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 30, fontWeight: 600, margin: "12px 0 12px", lineHeight: 1.2 }}>
+      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 30, fontWeight: 600, margin: "12px 0 12px", lineHeight: 1.2 }}>
         {page.heading}
       </h1>
       {page.intro.map((p) => (

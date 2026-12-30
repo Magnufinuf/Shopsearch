@@ -93,7 +93,7 @@ export default function Butikkinnstillinger() {
       <Link href="/admin" style={{ fontSize: 13, opacity: 0.6, display: "inline-block", marginBottom: 16 }}>
         ← Tilbake til administrasjon
       </Link>
-      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 28, fontWeight: 600, margin: "0 0 4px" }}>Butikkinnstillinger</h1>
+      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 28, fontWeight: 600, margin: "0 0 4px" }}>Butikkinnstillinger</h1>
       <p style={{ fontSize: 13, opacity: 0.6, margin: "0 0 24px" }}>{domain}</p>
 
       <section style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "20px 24px", marginBottom: 20 }}>
