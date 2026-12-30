@@ -392,7 +392,7 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Store stilkort på forsiden, små knapper over søkeresultatene. */}
+        {/* Stilene med bilder på forsiden, små knapper over søkeresultatene. */}
         {searched ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: -16 }}>
             <span style={{ fontSize: 12, opacity: 0.55, textTransform: "uppercase", letterSpacing: 1 }}>{t("Stiler")}</span>

@@ -193,50 +193,66 @@ h1, h2, h3 {
   }
 }
 
-/* Stilkortene på forsiden: rad å bla i på mobil, rutenett på PC. */
-.sc-style-cards {
-  display: flex;
-  gap: 10px;
+/* Stilene på forsiden: bilder side om side. Blir det mange, blar man sidelengs. */
+.sc-style-tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(104px, 1fr);
+  gap: 8px;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
-  /* Går helt ut til kanten av skjermen på mobil. */
-  margin: 0 -24px;
-  padding: 0 24px;
-  scroll-padding: 0 24px;
 }
-.sc-style-card {
-  flex: 0 0 136px;
-  scroll-snap-align: start;
-  transition: transform 0.2s ease;
+.sc-style-tile {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
 }
-.sc-style-card:active {
-  transform: scale(0.97);
+.sc-style-photo {
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e4e2df;
 }
-.sc-style-img {
-  position: absolute;
-  top: -8px;
-  right: -14px;
-  width: 104px;
-  height: 116px;
-  object-fit: contain;
+/* Utsnitt i stedet for hele plagget, og hvit bakgrunn blir samme grå på alle. */
+.sc-style-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
   mix-blend-mode: multiply;
-  transform: rotate(6deg);
-  transition: transform 0.3s ease;
+  transform: scale(1.45);
+  transform-origin: 50% 32%;
+  transition: transform 0.5s ease;
 }
-@media (min-width: 640px) {
-  .sc-style-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-  }
+.sc-style-name {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sc-style-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+.sc-style-links button,
+.sc-style-links a {
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--foreground);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
 @media (hover: hover) {
-  .sc-style-card:hover {
-    transform: translateY(-3px);
-  }
-  .sc-style-card:hover .sc-style-img {
-    transform: rotate(0deg) scale(1.06);
+  .sc-style-tile:hover img {
+    transform: scale(1.25);
   }
 }
