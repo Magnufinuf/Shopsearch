@@ -137,7 +137,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
                   cursor: "pointer",
                 }}
               >
-                {key === "produkter" ? t("Produkter") : t("Annonser")}
+                {key === "produkter" ? t("Produkter") : "Finds"}
                 {!loading || key === "annonser" ? ` (${count})` : ""}
               </button>
             );

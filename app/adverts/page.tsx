@@ -10,14 +10,14 @@ type Props = { searchParams: Promise<{ annonse?: string | string[] }> };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { annonse } = await searchParams;
   const id = Array.isArray(annonse) ? annonse[0] : annonse;
-  if (!id || !/^\d+$/.test(id)) return { title: "Annonser – Scavenger" };
+  if (!id || !/^\d+$/.test(id)) return { title: "Finds – Scavenger" };
 
   const { data: advert } = await supabase
     .from("adverts")
     .select("caption, store_domain, media_url, media_type")
     .eq("id", id)
     .maybeSingle();
-  if (!advert) return { title: "Annonser – Scavenger" };
+  if (!advert) return { title: "Finds – Scavenger" };
 
   const store = await getStoreName(advert.store_domain);
   const title = advert.caption ? `${advert.caption} – ${store}` : `Se dette fra ${store}`;
