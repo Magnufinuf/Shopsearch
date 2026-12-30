@@ -57,3 +57,24 @@ export function dailyDeck<T extends FrontProduct>(products: T[], lead: T, beside
   const byDay = (list: T[]) => [...list].sort((a, b) => hash(`bunke${day}:${a.id}`) - hash(`bunke${day}:${b.id}`));
   return [lead, ...byDay(products.filter((p) => !taken.has(p.id))), ...byDay(beside)].slice(0, count);
 }
+
+// Ett bilde per stil, byttes hver dag. Samme produkt brukes ikke på to stiler.
+// Stilene med færrest produkter velger først, så de ikke mister det eneste de har.
+export function styleImages(
+  products: { id: string; image: string; styles?: string[] }[],
+  slugs: string[],
+  day: number
+): Map<string, string> {
+  const images = new Map<string, string>();
+  const used = new Set<string>();
+  const options = slugs
+    .map((slug) => ({ slug, list: products.filter((p) => p.image && p.styles?.includes(slug)) }))
+    .sort((a, b) => a.list.length - b.list.length);
+  for (const { slug, list } of options) {
+    const free = list.filter((p) => !used.has(p.id)).sort((a, b) => hash(`${slug}${day}:${a.id}`) - hash(`${slug}${day}:${b.id}`));
+    if (free.length === 0) continue;
+    used.add(free[0].id);
+    images.set(slug, free[0].image);
+  }
+  return images;
+}
