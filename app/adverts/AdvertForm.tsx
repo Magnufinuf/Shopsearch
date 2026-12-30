@@ -199,7 +199,7 @@ export default function AdvertForm({ existing }: { existing?: Advert }) {
 
   return (
     <main style={{ padding: "32px 20px 48px", maxWidth: 520, margin: "0 auto" }}>
-      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 600, marginBottom: 6 }}>{editing ? "Rediger annonse" : "Legg ut annonse"}</h1>
+      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 26, fontWeight: 600, marginBottom: 6 }}>{editing ? "Rediger annonse" : "Legg ut annonse"}</h1>
       <p style={{ opacity: 0.65, fontSize: 14, margin: 0 }}>Hva vil du markedsføre?</p>
 
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>

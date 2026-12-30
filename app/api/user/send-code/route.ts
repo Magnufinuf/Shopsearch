@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const sent = await sendEmail(
     email,
     `${code} er koden din til Scavenger`,
-    `<div style="font-family:Arial,sans-serif;font-size:16px;color:#14211B">
+    `<div style="font-family:Arial,sans-serif;font-size:16px;color:#3A2A1F">
       <p>Hei!</p>
       <p>Her er koden for å logge inn på Scavenger:</p>
       <p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:24px 0">${code}</p>

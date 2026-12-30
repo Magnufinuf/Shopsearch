@@ -32,7 +32,7 @@ export default function Installer() {
             placeholder={t.installerPlaceholder}
             className="rounded-lg border border-zinc-300 px-4 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900"
           />
-          <button type="submit" className="rounded-lg bg-black px-6 py-3 font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-black">
+          <button type="submit" className="rounded-full bg-black px-6 py-3 font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-black">
             {t.installerButton}
           </button>
         </form>

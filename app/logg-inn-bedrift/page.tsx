@@ -186,7 +186,7 @@ export default function LoggInnBedrift() {
                   onClick={() => continueWithAccount(a.shop, a.platform)}
                   style={{ ...card, border: "none", flex: 1, cursor: "pointer" }}
                 >
-                  <span style={{ width: 44, height: 44, borderRadius: "var(--pill)", backgroundColor: "var(--primary)", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, flexShrink: 0 }}>
+                  <span style={{ width: 44, height: 44, borderRadius: 999, backgroundColor: "var(--primary)", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, flexShrink: 0 }}>
                     {initials(a.name)}
                   </span>
                   <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>

@@ -34,7 +34,7 @@ const NEW_DAYS = 14;
 
 const BADGE: React.CSSProperties = {
   padding: "3px 8px",
-  borderRadius: "var(--pill)",
+  borderRadius: 999,
   backgroundColor: "var(--background)",
   color: "var(--foreground)",
   fontSize: 11,

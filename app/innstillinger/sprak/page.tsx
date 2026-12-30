@@ -52,7 +52,7 @@ export default function VelgSprak() {
       <Link href="/innstillinger" style={{ fontSize: 14, color: "var(--primary)" }}>
         ← {t("Innstillinger")}
       </Link>
-      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 28, fontWeight: 600, margin: "12px 0 16px" }}>{t("Velg språk")}</h1>
+      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 28, fontWeight: 600, margin: "12px 0 16px" }}>{t("Velg språk")}</h1>
 
       <input
         type="search"
@@ -64,7 +64,7 @@ export default function VelgSprak() {
         style={{
           width: "100%",
           padding: "13px 16px",
-          borderRadius: "var(--pill)",
+          borderRadius: 999,
           border: "1px solid var(--border)",
           backgroundColor: "transparent",
           color: "var(--foreground)",

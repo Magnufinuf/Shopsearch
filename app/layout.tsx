@@ -1,21 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Sidebar from "./components/Sidebar";
 import ThemeInit from "./components/ThemeInit";
 import LangInit from "./components/LangInit";
 import { APP_URL } from "@/lib/app-url";
 
-const headingFont = Barlow_Condensed({
+const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-heading",
-  weight: ["600", "700"],
+  weight: ["500", "600", "700"],
 });
 
-const bodyFont = Barlow({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -69,14 +68,14 @@ const STRUCTURED_DATA = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#E6E9E6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1714" },
+    { media: "(prefers-color-scheme: light)", color: "#FBF3EC" },
+    { media: "(prefers-color-scheme: dark)", color: "#201812" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="no" className={`h-full antialiased ${headingFont.variable} ${bodyFont.variable}`}>
+    <html lang="no" className={`h-full antialiased ${fraunces.variable} ${inter.variable}`}>
       <body className="min-h-full flex">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <ThemeInit />

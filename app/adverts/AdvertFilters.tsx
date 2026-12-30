@@ -61,7 +61,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
       onClick={onClick}
       style={{
         padding: "8px 14px",
-        borderRadius: "var(--pill)",
+        borderRadius: 999,
         fontSize: 14,
         fontWeight: 500,
         cursor: "pointer",

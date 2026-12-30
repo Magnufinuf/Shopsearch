@@ -55,21 +55,21 @@ function emailHtml(drops: PriceDrop[]): string {
         <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
           ${image}
           <td style="vertical-align:top">
-            <a href="${escapeHtml(url)}" style="color:#14211B;font-weight:bold;text-decoration:none">${escapeHtml(d.title)}</a>
+            <a href="${escapeHtml(url)}" style="color:#3A2A1F;font-weight:bold;text-decoration:none">${escapeHtml(d.title)}</a>
             ${d.store ? `<div style="font-size:13px;color:#8a7a6d">${escapeHtml(d.store)}</div>` : ""}
             <div style="margin-top:4px"><span style="text-decoration:line-through;color:#8a7a6d">${escapeHtml(formatPrice(d.oldPrice, d.currency))}</span>
-              <strong style="color:#0C4A36;margin-left:8px">${escapeHtml(formatPrice(d.newPrice, d.currency))}</strong></div>
-            <div style="margin-top:6px"><a href="${escapeHtml(url)}" style="color:#0C4A36;font-size:14px">Se produktet</a></div>
+              <strong style="color:#C1502E;margin-left:8px">${escapeHtml(formatPrice(d.newPrice, d.currency))}</strong></div>
+            <div style="margin-top:6px"><a href="${escapeHtml(url)}" style="color:#C1502E;font-size:14px">Se produktet</a></div>
           </td>
         </tr></table>
       </td></tr>`;
     })
     .join("");
   const intro = drops.length === 1 ? "Et produkt du har lagret har blitt billigere:" : `${drops.length} produkter du har lagret har blitt billigere:`;
-  return `<div style="font-family:Arial,sans-serif;font-size:16px;color:#14211B;line-height:1.5">
+  return `<div style="font-family:Arial,sans-serif;font-size:16px;color:#3A2A1F;line-height:1.5">
       <p>${intro}</p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%">${items}</table>
-      <p><a href="${APP_URL}/min-side" style="display:inline-block;padding:12px 24px;background:#0C4A36;color:white;border-radius:12px;text-decoration:none;font-weight:bold">Se lagrede produkter</a></p>
+      <p><a href="${APP_URL}/min-side" style="display:inline-block;padding:12px 24px;background:#C1502E;color:white;border-radius:12px;text-decoration:none;font-weight:bold">Se lagrede produkter</a></p>
       <p style="font-size:13px;color:#8a7a6d">Vil du ikke ha prisvarsler? Skru dem av under <a href="${APP_URL}/innstillinger" style="color:#8a7a6d">Innstillinger</a>.</p>
     </div>`;
 }

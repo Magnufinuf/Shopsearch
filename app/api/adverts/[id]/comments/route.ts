@@ -29,10 +29,10 @@ async function notifyMentions(text: string, author: string, authorId: string, ad
         sendEmail(
           u.email,
           `${author} nevnte deg i en kommentar på Scavenger`,
-          `<div style="font-family:Arial,sans-serif;font-size:16px;color:#14211B;line-height:1.5">
+          `<div style="font-family:Arial,sans-serif;font-size:16px;color:#3A2A1F;line-height:1.5">
             <p><strong>${escapeHtml(author)}</strong> nevnte deg i en kommentar:</p>
-            <p style="padding:12px 16px;background:#E6E9E6;border-radius:12px">«${escapeHtml(text)}»</p>
-            <p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#0C4A36;color:white;border-radius:12px;text-decoration:none;font-weight:bold">Se kommentaren</a></p>
+            <p style="padding:12px 16px;background:#FBF3EC;border-radius:12px">«${escapeHtml(text)}»</p>
+            <p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#C1502E;color:white;border-radius:12px;text-decoration:none;font-weight:bold">Se kommentaren</a></p>
           </div>`
         )
       )

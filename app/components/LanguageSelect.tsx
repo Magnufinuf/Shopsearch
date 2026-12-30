@@ -22,7 +22,7 @@ export default function LanguageSelect() {
           value={lang}
           onChange={(e) => setLang(e.target.value)}
           aria-label={t("Velg språk")}
-          style={{ maxWidth: 240, padding: "8px 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", backgroundColor: "var(--background)", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
+          style={{ maxWidth: 240, padding: "8px 14px", borderRadius: 999, border: "1px solid var(--border)", backgroundColor: "var(--background)", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
         >
           {languages.map((l) => (
             <option key={l.code} value={l.code}>

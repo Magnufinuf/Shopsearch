@@ -100,13 +100,13 @@ export default function OutfitPage() {
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={t("F.eks. old money-outfit til date under 1500 kr")}
             aria-label={t("Beskriv outfiten du vil ha")}
-            className="min-w-0 flex-1 rounded-lg border px-5 py-3 text-base outline-none"
+            className="min-w-0 flex-1 rounded-full border px-5 py-3 text-base outline-none"
             style={{ borderColor: "var(--border)", backgroundColor: "var(--background)", color: "var(--foreground)" }}
           />
           <button
             type="submit"
             disabled={loading || !prompt.trim()}
-            className="shrink-0 rounded-lg px-5 py-3 font-medium text-white transition-colors"
+            className="shrink-0 rounded-full px-5 py-3 font-medium text-white transition-colors"
             style={{ backgroundColor: "var(--primary)", opacity: loading || !prompt.trim() ? 0.6 : 1, cursor: loading ? "default" : "pointer" }}
           >
             {t("Lag outfit")}
@@ -122,7 +122,7 @@ export default function OutfitPage() {
               onClick={() => run(t(ex))}
               style={{
                 padding: "6px 14px",
-                borderRadius: "var(--pill)",
+                borderRadius: 999,
                 border: "1px solid var(--primary)",
                 backgroundColor: "transparent",
                 color: "var(--primary)",
