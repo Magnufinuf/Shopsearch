@@ -11,6 +11,7 @@ import { buildSuggestIndex, suggest } from "@/lib/suggestions";
 import { useLang, useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { recommend } from "@/lib/for-you";
+import { dailyPicks, dayNumber, isRecent, rowSize } from "@/lib/front-page";
 import { DropsRow } from "./components/DropCard";
 import ForYouConsent, { useForYouChoice } from "./components/ForYouConsent";
 import ProductCard from "./components/ProductCard";
@@ -68,6 +69,29 @@ function ProductRow({ title, products, currencyInfo, onMore }: { title: string; 
         {products.map((p) => (
           <div key={p.id} style={{ scrollSnapAlign: "start", display: "flex" }}>
             <ProductCard p={p} currencyInfo={currencyInfo} width={160} source="forside" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Dagens utvalg: ett stort produkt og fire små. Byttes automatisk hver dag.
+function DailyPicks({ products, currencyInfo }: { products: Product[]; currencyInfo: CurrencyInfo | null }) {
+  const t = useT();
+  const lang = useLang();
+  if (products.length === 0) return null;
+  const date = new Date().toLocaleDateString(lang === "no" ? "nb-NO" : lang, { day: "numeric", month: "long", timeZone: "Europe/Oslo" });
+  return (
+    <section style={{ width: "100%", textAlign: "left" }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{t("Dagens utvalg")}</h2>
+        <span style={{ fontSize: 13, opacity: 0.55 }}>{date}</span>
+      </div>
+      <div className="grid w-full grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
+        {products.map((p, i) => (
+          <div key={p.id} className={i === 0 ? "col-span-2 sm:row-span-2" : undefined}>
+            <ProductCard p={p} currencyInfo={currencyInfo} source="forside" hideStoreLink />
           </div>
         ))}
       </div>
@@ -469,18 +493,22 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
   const priceOf = (p: Product) => convertPrice(p.price, p.currency, currencyInfo, p.localPrices);
   const used = new Set<string>();
   // Tar opptil n produkter som ikke er vist lenger opp, og merker dem som vist.
-  const take = (list: Product[], n = 12) => {
+  const take = (list: Product[], n = rowSize(catalog.length)) => {
     const picked = list.filter((p) => !used.has(p.id)).slice(0, n);
     picked.forEach((p) => used.add(p.id));
     return picked;
   };
+  // En rad trenger minst to produkter. Er det færre, havner de i «Utforsk alt» i stedet.
+  const takeRow = (list: Product[]) => (list.filter((p) => !used.has(p.id)).length >= 2 ? take(list) : []);
 
   // Scavenger Boost: butikker som betaler for det, vises først (merket «Fremhevet»).
   const featured = take(mixed.filter((p) => p.boosted));
   // Lignende produkter som det du har trykket på og lagret (lagret i nettleseren).
   const forYou = forYouChoice === "on" ? take(recommend(catalog, 24)) : [];
-  const newest = take([...catalog].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
-  const cheap = take(mixed.filter((p) => priceOf(p) <= 500));
+  const daily = take(dailyPicks(catalog.filter((p) => !used.has(p.id)), dayNumber()), 5);
+  // Bare ting som faktisk er nye.
+  const newest = takeRow(catalog.filter((p) => isRecent(p)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
+  const cheap = takeRow(mixed.filter((p) => priceOf(p) <= 500));
   // Stiler med minst to nye produkter, de største først.
   const styleRows = STYLES.map((s) => ({ style: s, all: mixed.filter((p) => (p.styles || []).includes(s.slug)) }))
     .sort((a, b) => b.all.length - a.all.length)
@@ -493,8 +521,9 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
     <div style={{ display: "flex", flexDirection: "column", gap: 32, width: "100%", marginTop: 8 }}>
       {featured.length >= 1 && <ProductRow title={t("Fremhevet")} products={featured} currencyInfo={currencyInfo} />}
       <DropsRow title={t("Kommende drops")} />
-      {forYouChoice === null && <ForYouConsent />}
       {forYou.length >= 2 && <ProductRow title={t("For deg")} products={forYou} currencyInfo={currencyInfo} onMore={() => router.push("/for-deg")} />}
+      <DailyPicks products={daily} currencyInfo={currencyInfo} />
+      {forYouChoice === null && <ForYouConsent />}
       {newest.length >= 2 && <ProductRow title={t("Nytt nå")} products={newest} currencyInfo={currencyInfo} />}
       {cheap.length >= 2 && <ProductRow title={t("Under 500 kr")} products={cheap} currencyInfo={currencyInfo} onMore={() => onSearch("under 500")} />}
       {styleRows.map((r) => (

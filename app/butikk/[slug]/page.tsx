@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { fallbackStoreName } from "@/lib/store-names";
+import { fallbackStoreName, publicStoreName } from "@/lib/store-names";
 import { domainFromSlug, storePath } from "@/lib/store-slug";
 import { isBlockedStore } from "@/lib/store-visibility";
 import StorePage, { StoreAdvert } from "./StorePage";
@@ -13,7 +13,7 @@ async function loadStore(slug: string) {
   const domain = domainFromSlug(slug);
   const { data } = await supabase.from("stores").select("*").eq("store_domain", domain).maybeSingle();
   if (!data || data.approved === false || data.hidden === true || isBlockedStore(domain)) return null;
-  const name = data.display_name?.trim() || fallbackStoreName(domain);
+  const name = publicStoreName(data.display_name) || fallbackStoreName(domain);
   return { domain, name, logo: (data.logo_url as string | null) || null };
 }
 
