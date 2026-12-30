@@ -58,7 +58,11 @@ function groups(): [string, string][][] {
 }
 
 const translateGroup = unstable_cache(
-  async (lang: string, texts: string[]) => translateChunk(new Anthropic(), `${languageName(lang, "en")} (${lang})`, texts),
+  async (lang: string, texts: string[]) => {
+    const ask = () => translateChunk(new Anthropic(), `${languageName(lang, "en")} (${lang})`, texts);
+    // Av og til mangler en tekst i svaret. Da spørres det én gang til.
+    return ask().catch(ask);
+  },
   ["translations-v3", MODEL],
   { revalidate: 30 * 86400 }
 );
