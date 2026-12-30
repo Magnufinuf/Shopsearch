@@ -14,6 +14,7 @@ import { fetchSiteProducts, isSiteStore } from "@/lib/site-products";
 import { ensureWebhooks } from "@/lib/shopify-webhooks";
 import { getStoreToken } from "@/lib/shopify-token";
 import { isBlockedStore } from "@/lib/store-visibility";
+import { publicStoreName } from "@/lib/store-names";
 
 type Store = {
   store_domain: string;
@@ -221,7 +222,7 @@ async function fetchProductsForStore(store: Store) {
       description,
       currency,
       category: p.productType,
-      vendor: store.display_name || p.vendor,
+      vendor: publicStoreName(store.display_name) || p.vendor,
       tags: p.tags,
       image: p.featuredMedia?.preview?.image?.url ?? "",
       sizes: p.options.flatMap((o) => o.values),
@@ -249,7 +250,7 @@ async function loadManualProducts(storeNames: Map<string, string | null>) {
       price: Number(p.price) || 0,
       currency: p.currency || "NOK",
       category: p.category || "",
-      vendor: storeNames.get(p.store_domain) || p.store_domain,
+      vendor: publicStoreName(storeNames.get(p.store_domain)) || p.store_domain,
       tags: [] as string[],
       image: p.image_url || "",
       sizes: [] as string[],
@@ -306,7 +307,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v14"],
+  ["all-products-v15"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 

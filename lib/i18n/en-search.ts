@@ -19,6 +19,7 @@ export const EN_SEARCH: Record<string, string> = {
   "Nyeste": "Newest",
   "Laster produkter...": "Loading products...",
   "Nytt nå": "New in",
+  "Dagens utvalg": "Today's picks",
   "Under 500 kr": "Under NOK 500",
   "Utforsk alt": "Explore everything",
   "Vis flere": "Show more",
