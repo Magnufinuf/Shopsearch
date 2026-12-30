@@ -1,7 +1,7 @@
 "use client";
 // Stilene på forsiden: tett beskårne produktbilder for stilene vi har produkter til, vanlige tekstlenker for resten.
 import { useT } from "@/lib/i18n";
-import { STYLES } from "@/lib/styles";
+import { FRONT_STYLES } from "@/lib/styles";
 import { styleImages } from "@/lib/front-page";
 import Link from "next/link";
 
@@ -9,9 +9,9 @@ type StyleProduct = { id: string; title: string; image: string; styles?: string[
 
 export default function StyleCards({ catalog, day, onPick }: { catalog: StyleProduct[]; day: number; onPick: (label: string) => void }) {
   const t = useT();
-  const images = styleImages(catalog, STYLES.map((s) => s.slug), day);
-  const withImage = STYLES.filter((s) => images.has(s.slug));
-  const rest = STYLES.filter((s) => !images.has(s.slug));
+  const images = styleImages(catalog, FRONT_STYLES.map((s) => s.slug), day);
+  const withImage = FRONT_STYLES.filter((s) => images.has(s.slug));
+  const rest = FRONT_STYLES.filter((s) => !images.has(s.slug));
 
   return (
     <section aria-label={t("Stiler")} style={{ width: "100%", textAlign: "left" }}>

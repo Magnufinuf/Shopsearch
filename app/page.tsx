@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
-import { STYLES } from "@/lib/styles";
+import { FRONT_STYLES } from "@/lib/styles";
 import { buildVocabulary, parseSmartQuery, smartSearch } from "@/lib/smart-search";
 import { AiFilters, aiSearch, fetchAiFilters, fetchImageFilters, matchesAiFilters, shrinkImage } from "@/lib/ai-search";
 import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
@@ -397,7 +397,7 @@ export default function Home() {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: -16 }}>
             <span style={{ fontSize: 12, opacity: 0.55, textTransform: "uppercase", letterSpacing: 1 }}>{t("Stiler")}</span>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-              {STYLES.map((s) => (
+              {FRONT_STYLES.map((s) => (
                 <button
                   key={s.slug}
                   type="button"
@@ -533,7 +533,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
   const newest = takeRow(catalog.filter((p) => isRecent(p)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
   const cheap = takeRow(mixed.filter((p) => priceOf(p) <= 500));
   // Stiler med minst to nye produkter, de største først.
-  const styleRows = STYLES.map((s) => ({ style: s, all: mixed.filter((p) => (p.styles || []).includes(s.slug)) }))
+  const styleRows = FRONT_STYLES.map((s) => ({ style: s, all: mixed.filter((p) => (p.styles || []).includes(s.slug)) }))
     .sort((a, b) => b.all.length - a.all.length)
     .map((r) => ({ style: r.style, products: r.all.filter((p) => !used.has(p.id)).length >= 2 ? take(r.all) : [] }))
     .filter((r) => r.products.length >= 2)

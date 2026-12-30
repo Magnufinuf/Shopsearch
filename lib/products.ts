@@ -307,7 +307,7 @@ const getCachedProducts = unstable_cache(
     if (result.failed) throw new Error("Klarte ikke å hente alle produktene fra Shopify");
     return result.products;
   },
-  ["all-products-v15"],
+  ["all-products-v16"],
   { revalidate: CACHE_SECONDS, tags: ["products"] }
 );
 
