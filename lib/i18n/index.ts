@@ -39,7 +39,7 @@ export function setLang(lang: Lang) {
 // Oversettelser som er hentet (fra minnet, nettleseren eller serveren).
 const dicts: Record<string, Record<string, string>> = { en: EN };
 const loading = new Set<string>();
-const DICT_REVISION = 2; // økes når oversettelsene lages på nytt (samme tekst, bedre oversettelse)
+const DICT_REVISION = 3; // økes når oversettelsene lages på nytt (samme tekst, bedre oversettelse)
 const dictKey = (lang: Lang) => `scavenger_dict_${lang}_${TRANSLATION_VERSION}_${DICT_REVISION}`;
 
 function cachedDict(lang: Lang): Record<string, string> | undefined {
@@ -67,7 +67,7 @@ function removeOlder(lang: Lang) {
   for (const k of Object.keys(localStorage)) if (k.startsWith(`scavenger_dict_${lang}_`) && k !== dictKey(lang)) localStorage.removeItem(k);
 }
 
-const RETRY_MS = [2000, 6000]; // feiler oversettelsen, prøves den igjen så siden ikke blir stående på engelsk
+const RETRY_MS = [2000, 6000, 15000, 30000]; // feiler oversettelsen, prøves den igjen så siden ikke blir stående på engelsk
 
 export function loadDict(lang: Lang, attempt = 0) {
   if (lang === "no" || cachedDict(lang) || loading.has(lang)) return;
@@ -82,7 +82,7 @@ export function loadDict(lang: Lang, attempt = 0) {
         return;
       }
       dicts[lang] = data.translations;
-      try {
+      if (data.complete !== false) try {
         removeOlder(lang);
         localStorage.setItem(dictKey(lang), JSON.stringify(data.translations));
       } catch {}
