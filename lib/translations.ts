@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    title: "Find the good stuff.",
+    title: "Scavenger",
     installerTitle: "Install Shopsearch",
     installerSubtitle: "Enter your store's Shopify domain and we'll take you to Shopify's approval page. One click, done.",
     installerPlaceholder: "yourstore.myshopify.com",
@@ -10,7 +10,7 @@ export const translations = {
     successButton: "Go to search",
   },
   no: {
-    title: "Find the good stuff.",
+    title: "Scavenger",
     installerTitle: "Installer Shopsearch",
     installerSubtitle: "Skriv inn butikkens Shopify-domene, så tar vi deg til godkjenningssiden hos Shopify. Ett klikk, ferdig.",
     installerPlaceholder: "dinbutikk.myshopify.com",

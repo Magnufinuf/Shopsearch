@@ -303,7 +303,7 @@ export default function Home() {
           style={{ width: 72, height: 72, objectFit: "contain" }}
         />
         <h1 className="sc-hero" style={{ color: "var(--foreground)" }}>
-          Find the good stuff.
+          Scavenger
         </h1>
         <p className="max-w-md text-lg" style={{ color: "var(--foreground)", opacity: 0.7 }}>
           {t("Fortell oss hva du leter etter, så finner vi de beste alternativene.")}

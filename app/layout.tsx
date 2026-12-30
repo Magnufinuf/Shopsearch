@@ -20,7 +20,7 @@ const bodyFont = Barlow({
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
-  title: "Scavenger – Find the good stuff.",
+  title: "Scavenger",
   description: "Scavenger er en norsk søkemotor for klær, sko og interiør fra mange nettbutikker. Bare skriv hva du leter etter.",
   applicationName: "Scavenger",
   // Google Search Console: settes i Vercel (GOOGLE_SITE_VERIFICATION) når nettstedet legges til der.
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   // Standard forhåndsvisning når noen deler en lenke til Scavenger.
   openGraph: {
     siteName: "Scavenger",
-    title: "Scavenger – Find the good stuff.",
+    title: "Scavenger",
     description: "Finn det du leter etter fra mange nettbutikker på ett sted.",
     images: ["/logo.png"],
     locale: "nb_NO",
