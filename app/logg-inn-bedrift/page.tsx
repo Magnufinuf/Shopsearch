@@ -10,6 +10,7 @@ import FeedConnectForm from "../components/FeedConnectForm";
 import PlatformSearch from "../components/PlatformSearch";
 import type { Platform } from "@/lib/platforms";
 import { useT } from "@/lib/i18n";
+import LanguageSelect from "../components/LanguageSelect";
 
 const SHOPIFY_GREEN = "#5E8E3E";
 
@@ -168,6 +169,7 @@ export default function LoggInnBedrift() {
   return (
     <main style={{ minHeight: "var(--page-h)", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 16px" }}>
       <div style={{ width: "100%", maxWidth: 400 }}>
+        <LanguageSelect />
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <img src="/logo.png" alt="" style={{ width: 48, height: 48, objectFit: "contain", margin: "0 auto 12px", display: "block" }} />
           <h1 style={{ fontSize: 28, fontWeight: 600, margin: "0 0 6px" }}>{t("Logg inn på Scavenger")}</h1>

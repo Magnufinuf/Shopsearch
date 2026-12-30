@@ -8,6 +8,7 @@ import PricingNotice from "../components/PricingNotice";
 import type { Platform } from "@/lib/platforms";
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
+import LanguageSelect from "../components/LanguageSelect";
 
 export default function Registrer() {
   const t = useT();
@@ -81,6 +82,7 @@ export default function Registrer() {
   return (
     <div className="flex flex-col items-center px-6 py-16" style={{ minHeight: "var(--page-h)" }}>
       <main className="w-full max-w-md">
+        <LanguageSelect />
         <h1 className="text-center text-3xl font-semibold" style={{ color: "var(--foreground)" }}>
           {t("Koble til butikken din")}
         </h1>

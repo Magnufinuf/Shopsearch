@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchSession } from "@/lib/session-client";
 import PricingNotice from "../components/PricingNotice";
 import { useT } from "@/lib/i18n";
+import LanguageSelect from "../components/LanguageSelect";
 
 // Bare interne stier, så lenken ikke kan sende folk til en annen nettside.
 function nextPath(): string {
@@ -113,6 +114,7 @@ export default function BedriftNavn() {
   return (
     <main style={{ minHeight: "var(--page-h)", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 16px" }}>
       <form onSubmit={save} style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", gap: 12 }}>
+        <LanguageSelect />
         <div style={{ textAlign: "center", marginBottom: 8 }}>
           <h1 style={{ fontSize: 26, fontWeight: 600, margin: "0 0 6px" }}>{t("Sett opp butikken din")}</h1>
           <p style={{ margin: 0, opacity: 0.65, fontSize: 14 }}>{t("Navnet og logoen vises for kundene på produktene og annonsene dine.")}</p>
