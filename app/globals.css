@@ -262,3 +262,24 @@ h1, h2, h3 {
     transform: scale(1.25);
   }
 }
+
+/* Kista på «For deg». */
+.sc-chest {
+  display: inline-block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 85%;
+}
+.sc-chest:disabled {
+  cursor: default;
+}
+@keyframes sc-chest-shake {
+  0%, 100% { transform: none; }
+  15%, 55% { transform: rotate(-5deg); }
+  35%, 75% { transform: rotate(5deg) translateY(-6px); }
+}
+.sc-chest-shake {
+  animation: sc-chest-shake 0.27s ease-in-out 2;
+}
