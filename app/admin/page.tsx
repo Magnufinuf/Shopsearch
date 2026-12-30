@@ -30,7 +30,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
 function Panel({ title, titleColor, children }: { title: string; titleColor?: string; children: React.ReactNode }) {
   return (
     <section style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "20px 24px" }}>
-      <h2 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 14, color: titleColor }}>
+      <h2 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 14, color: titleColor }}>
         {title}
       </h2>
       {children}
@@ -170,7 +170,7 @@ function AdminContent() {
   if (!domain) {
     return (
       <main style={{ padding: "48px 24px", maxWidth: 960, margin: "0 auto" }}>
-        <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 28, fontWeight: 600, marginBottom: 16 }}>
+        <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 28, fontWeight: 600, marginBottom: 16 }}>
           Butikkadministrasjon
         </h1>
         <p style={{ opacity: 0.75 }}>Du må <Link href="/logg-inn-bedrift" style={{ color: "var(--primary)" }}>logge inn som bedrift</Link> for å se dette.</p>
@@ -190,7 +190,7 @@ function AdminContent() {
       {/* Statuslinje */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 28, fontWeight: 600, margin: "0 0 4px" }}>
+          <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 28, fontWeight: 600, margin: "0 0 4px" }}>
             Butikkadministrasjon
           </h1>
           <p style={{ margin: 0, fontSize: 13, opacity: 0.6 }}>
@@ -205,17 +205,17 @@ function AdminContent() {
           </p>
         </div>
         {isFree && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(74,222,128,0.15)", color: "#4ade80", fontSize: 13, padding: "6px 14px", borderRadius: 999 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(74,222,128,0.15)", color: "#4ade80", fontSize: 13, padding: "6px 14px", borderRadius: "var(--pill)" }}>
             🎉 {freeLabel}
           </span>
         )}
         {!isFree && subscribed === true && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(74,222,128,0.15)", color: "#4ade80", fontSize: 13, padding: "6px 14px", borderRadius: 999 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(74,222,128,0.15)", color: "#4ade80", fontSize: 13, padding: "6px 14px", borderRadius: "var(--pill)" }}>
             ✓ Abonnement aktivt ({SUBSCRIPTION_KR} kr/mnd)
           </span>
         )}
         {!isFree && subscribed === false && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,0.06)", opacity: 0.75, fontSize: 13, padding: "6px 14px", borderRadius: 999 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,0.06)", opacity: 0.75, fontSize: 13, padding: "6px 14px", borderRadius: "var(--pill)" }}>
             4% provisjon (ikke abonnert)
           </span>
         )}

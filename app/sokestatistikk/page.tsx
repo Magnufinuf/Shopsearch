@@ -20,7 +20,7 @@ type Stats = {
 };
 
 const card: React.CSSProperties = { border: "1px solid var(--border)", borderRadius: 14, padding: 16 };
-const heading: React.CSSProperties = { fontFamily: "var(--font-heading), Georgia, serif", fontWeight: 600 };
+const heading: React.CSSProperties = { fontFamily: "var(--font-heading), sans-serif", fontWeight: 600 };
 const VIA_LABEL: Record<string, string> = { smart: "smart", ai: "AI", naermeste: "nærmeste", bilde: "bilde", kategori: "kategori" };
 
 function when(iso: string) {
@@ -143,7 +143,7 @@ export default function SokestatistikkPage() {
               disabled={loading}
               style={{
                 padding: "6px 12px",
-                borderRadius: 999,
+                borderRadius: "var(--pill)",
                 border: "1px solid var(--border)",
                 backgroundColor: d === days ? "var(--primary)" : "transparent",
                 color: d === days ? "white" : "var(--foreground)",

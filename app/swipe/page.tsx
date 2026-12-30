@@ -244,7 +244,7 @@ export default function SwipePage() {
       }}
     >
       <header style={{ width: "100%", maxWidth: 420, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: "var(--font-heading), Georgia, serif", fontSize: 26, fontWeight: 600 }}>{t("Sveip")}</h1>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 600 }}>{t("Sveip")}</h1>
         <button
           type="button"
           onClick={() => setShowLiked((v) => !v)}
@@ -254,7 +254,7 @@ export default function SwipePage() {
             alignItems: "center",
             gap: 6,
             padding: "7px 14px",
-            borderRadius: 999,
+            borderRadius: "var(--pill)",
             border: "1px solid var(--primary)",
             backgroundColor: showLiked ? "var(--primary)" : "transparent",
             color: showLiked ? "#fff" : "var(--primary)",
@@ -290,7 +290,7 @@ export default function SwipePage() {
                 style={{
                   flexShrink: 0,
                   padding: "6px 14px",
-                  borderRadius: 999,
+                  borderRadius: "var(--pill)",
                   border: `1px solid ${active ? "var(--primary)" : "var(--border)"}`,
                   backgroundColor: active ? "var(--primary)" : "transparent",
                   color: active ? "#fff" : "var(--foreground)",
@@ -341,7 +341,7 @@ export default function SwipePage() {
               <>
                 <span style={{ opacity: 0.55 }}>{t("Din stil:")}</span>
                 {tasteKeys.map((k) => (
-                  <span key={k} style={{ padding: "2px 10px", borderRadius: 999, border: "1px solid var(--border)", fontWeight: 600 }}>
+                  <span key={k} style={{ padding: "2px 10px", borderRadius: "var(--pill)", border: "1px solid var(--border)", fontWeight: 600 }}>
                     {t(tasteLabel(k))}
                   </span>
                 ))}
@@ -367,7 +367,7 @@ export default function SwipePage() {
               <button
                 type="button"
                 onClick={restart}
-                className="rounded-full px-5 py-3 font-medium text-white"
+                className="rounded-lg px-5 py-3 font-medium text-white"
                 style={{ backgroundColor: "var(--primary)", border: "none", cursor: "pointer" }}
               >
                 {t("Start på nytt")}

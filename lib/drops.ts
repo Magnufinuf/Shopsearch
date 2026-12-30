@@ -91,12 +91,12 @@ function dropEmail(drop: DropRow, storeName: string): string {
   const image = drop.image_url && /^https:\/\//.test(drop.image_url)
     ? `<a href="${escapeHtml(link)}"><img src="${escapeHtml(drop.image_url)}" alt="" width="480" style="width:100%;max-width:480px;border-radius:14px;display:block;margin:0 0 16px"></a>`
     : "";
-  return `<div style="font-family:Arial,sans-serif;color:#3A2A1F;max-width:480px;margin:0 auto;padding:24px">
+  return `<div style="font-family:Arial,sans-serif;color:#14211B;max-width:480px;margin:0 auto;padding:24px">
     <p style="margin:0 0 6px;font-size:13px;color:#8a7a6d">${escapeHtml(storeName)}</p>
     <h1 style="margin:0 0 16px;font-size:24px">${escapeHtml(drop.title)} er ute nå!</h1>
     ${image}
     ${drop.description ? `<p style="margin:0 0 16px;line-height:1.5">${escapeHtml(drop.description)}</p>` : ""}
-    <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#C1502E;color:#fff;font-weight:bold;text-decoration:none">Se dropen</a>
+    <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#0C4A36;color:#fff;font-weight:bold;text-decoration:none">Se dropen</a>
     <p style="margin:24px 0 0;font-size:12px;color:#8a7a6d">Du får denne e-posten fordi du trykket «Varsle meg» på Scavenger. Du får bare én e-post per drop.</p>
   </div>`;
 }

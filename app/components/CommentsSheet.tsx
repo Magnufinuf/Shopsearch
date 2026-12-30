@@ -10,7 +10,7 @@ type Translate = (text: string, vars?: Record<string, string | number>) => strin
 
 type Comment = { id: string; text: string; createdAt: string; username: string; canDelete: boolean };
 
-const AVATAR_COLORS = ["#C1502E", "#7C8B5F", "#3E6E8E", "#8E5E3E", "#6B4E8E", "#2E8C7A", "#B5803A"];
+const AVATAR_COLORS = ["#0C4A36", "#7C8B5F", "#3E6E8E", "#8E5E3E", "#6B4E8E", "#2E8C7A", "#B5803A"];
 function avatarColor(name: string) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -170,7 +170,7 @@ export default function CommentsSheet({
           ) : (
             comments.map((c) => (
               <div key={c.id} style={{ display: "flex", gap: 10, padding: "10px 0" }}>
-                <span style={{ width: 34, height: 34, flexShrink: 0, borderRadius: 999, backgroundColor: avatarColor(c.username), color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: 14 }}>
+                <span style={{ width: 34, height: 34, flexShrink: 0, borderRadius: "var(--pill)", backgroundColor: avatarColor(c.username), color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: 14 }}>
                   {c.username[0]?.toUpperCase()}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -208,9 +208,9 @@ export default function CommentsSheet({
                     key={name}
                     type="button"
                     onClick={() => pickMention(name)}
-                    style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "6px 12px 6px 6px", borderRadius: 999, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
+                    style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "6px 12px 6px 6px", borderRadius: "var(--pill)", border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 14, cursor: "pointer" }}
                   >
-                    <span style={{ width: 24, height: 24, borderRadius: 999, backgroundColor: avatarColor(name), color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600 }}>
+                    <span style={{ width: 24, height: 24, borderRadius: "var(--pill)", backgroundColor: avatarColor(name), color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600 }}>
                       {name[0]?.toUpperCase()}
                     </span>
                     {name}
@@ -226,12 +226,12 @@ export default function CommentsSheet({
                 placeholder={t("Legg til en kommentar... (@ for å tagge)")}
                 autoCapitalize="sentences"
                 maxLength={300}
-                style={{ flex: 1, minWidth: 0, padding: "11px 14px", borderRadius: 999, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 16 }}
+                style={{ flex: 1, minWidth: 0, padding: "11px 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 16 }}
               />
               <button
                 type="submit"
                 disabled={!text.trim() || sending}
-                style={{ flexShrink: 0, padding: "0 18px", borderRadius: 999, backgroundColor: "var(--primary)", color: "white", border: "none", fontWeight: 600, fontSize: 15, cursor: "pointer", opacity: !text.trim() || sending ? 0.5 : 1 }}
+                style={{ flexShrink: 0, padding: "0 18px", borderRadius: "var(--pill)", backgroundColor: "var(--primary)", color: "white", border: "none", fontWeight: 600, fontSize: 15, cursor: "pointer", opacity: !text.trim() || sending ? 0.5 : 1 }}
               >
                 {sending ? "..." : t("Send")}
               </button>

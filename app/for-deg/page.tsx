@@ -28,7 +28,7 @@ export default function ForDegPage() {
 
   return (
     <main style={{ padding: "40px 16px 64px", maxWidth: 960, margin: "0 auto" }}>
-      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 30, fontWeight: 600, margin: "0 0 6px" }}>{t("For deg")}</h1>
+      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 30, fontWeight: 600, margin: "0 0 6px" }}>{t("For deg")}</h1>
       <p style={{ margin: "0 0 24px", fontSize: 15, opacity: 0.7 }}>{t("Basert på det du har trykket på, lagret og likt i Swipe.")}</p>
 
       {products === null ? (
@@ -39,10 +39,10 @@ export default function ForDegPage() {
             {t("Scavenger lærer hva du liker når du trykker på produkter, lagrer dem eller bruker Swipe.")}
           </p>
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/swipe" style={{ padding: "10px 18px", borderRadius: 999, backgroundColor: "var(--primary)", color: "white", fontWeight: 600, fontSize: 14 }}>
+            <Link href="/swipe" style={{ padding: "10px 18px", borderRadius: "var(--pill)", backgroundColor: "var(--primary)", color: "white", fontWeight: 600, fontSize: 14 }}>
               {t("Prøv Swipe")}
             </Link>
-            <Link href="/" style={{ padding: "10px 18px", borderRadius: 999, border: "1px solid var(--border)", color: "var(--foreground)", fontWeight: 600, fontSize: 14 }}>
+            <Link href="/" style={{ padding: "10px 18px", borderRadius: "var(--pill)", border: "1px solid var(--border)", color: "var(--foreground)", fontWeight: 600, fontSize: 14 }}>
               {t("Søk etter produkter")}
             </Link>
           </div>
