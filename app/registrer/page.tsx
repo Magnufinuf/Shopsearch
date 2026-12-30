@@ -70,7 +70,7 @@ export default function Registrer() {
           </p>
           <a
             href="/admin"
-            className="mt-6 inline-block rounded-lg bg-black px-6 py-3 text-white dark:bg-white dark:text-black"
+            className="mt-6 inline-block rounded-full bg-black px-6 py-3 text-white dark:bg-white dark:text-black"
           >
             {t("Gå til administrasjon")}
           </a>
@@ -240,7 +240,7 @@ export default function Registrer() {
           <button
             type="submit"
             disabled={status === "loading"}
-            className="mt-2 rounded-lg bg-black px-6 py-3 font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-black"
+            className="mt-2 rounded-full bg-black px-6 py-3 font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-black"
           >
             {status === "loading" ? t("Kobler til...") : t("Koble til butikken")}
           </button>

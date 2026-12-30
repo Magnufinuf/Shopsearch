@@ -24,7 +24,7 @@ const SORTS: { key: Sort; label: string }[] = [
 
 const chip = (active: boolean): React.CSSProperties => ({
   padding: "6px 14px",
-  borderRadius: "var(--pill)",
+  borderRadius: 999,
   border: "1px solid var(--border)",
   fontSize: 13,
   cursor: "pointer",
@@ -173,7 +173,7 @@ export default function StorePage({ store, adverts }: { store: Store; adverts: S
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`${t("Søk hos")} ${store.name}`}
-            className="w-full rounded-lg border px-5 py-3 text-base outline-none"
+            className="w-full rounded-full border px-5 py-3 text-base outline-none"
             style={{ borderColor: "var(--border)", backgroundColor: "var(--background)", color: "var(--foreground)" }}
           />
           <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>

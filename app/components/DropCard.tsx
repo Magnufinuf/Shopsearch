@@ -89,7 +89,7 @@ export default function DropCard({ drop, width, showStore = true }: { drop: Drop
           // eslint-disable-next-line @next/next/no-img-element
           <img src={drop.image} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", filter: released ? undefined : "brightness(0.7)" }} />
         )}
-        <span style={{ position: "absolute", top: 8, left: 8, padding: "3px 8px", borderRadius: "var(--pill)", fontSize: 11, fontWeight: 700, letterSpacing: 0.3, backgroundColor: released ? "#1f9d55" : "#111", color: "white" }}>
+        <span style={{ position: "absolute", top: 8, left: 8, padding: "3px 8px", borderRadius: 999, fontSize: 11, fontWeight: 700, letterSpacing: 0.3, backgroundColor: released ? "#1f9d55" : "#111", color: "white" }}>
           {released ? t("UTE NÅ") : release === null ? t("KOMMER SNART") : "DROP"}
         </span>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "28px 10px 10px", background: "linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0))" }}>
@@ -126,7 +126,7 @@ export default function DropCard({ drop, width, showStore = true }: { drop: Drop
           aria-pressed={subscribed}
           style={{
             padding: "8px 12px",
-            borderRadius: "var(--pill)",
+            borderRadius: 999,
             border: subscribed ? "1px solid var(--border)" : "none",
             backgroundColor: subscribed ? "transparent" : "var(--primary)",
             color: subscribed ? "var(--foreground)" : "white",

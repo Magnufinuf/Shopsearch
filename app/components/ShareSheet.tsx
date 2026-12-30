@@ -8,7 +8,7 @@ import { CheckIcon, CloseIcon, MailIcon, SearchIcon } from "./Icons";
 
 type Contact = { value: string; label: string };
 
-const AVATAR_COLORS = ["#0C4A36", "#7C8B5F", "#3E6E8E", "#8E5E3E", "#6B4E8E", "#2E8C7A", "#B5803A"];
+const AVATAR_COLORS = ["#C1502E", "#7C8B5F", "#3E6E8E", "#8E5E3E", "#6B4E8E", "#2E8C7A", "#B5803A"];
 
 function avatarColor(name: string) {
   let h = 0;
@@ -23,10 +23,10 @@ function Person({ contact, selected, onClick }: { contact: Contact; selected: bo
       onClick={onClick}
       style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, width: 72, flexShrink: 0, background: "none", border: "none", color: "var(--foreground)", cursor: "pointer", padding: 0 }}
     >
-      <span style={{ position: "relative", width: 60, height: 60, borderRadius: "var(--pill)", backgroundColor: avatarColor(contact.label), color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 600, outline: selected ? "3px solid var(--primary)" : "none", outlineOffset: 2 }}>
+      <span style={{ position: "relative", width: 60, height: 60, borderRadius: 999, backgroundColor: avatarColor(contact.label), color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 600, outline: selected ? "3px solid var(--primary)" : "none", outlineOffset: 2 }}>
         {contact.label[0]?.toUpperCase()}
         {selected && (
-          <span style={{ position: "absolute", right: -2, bottom: -2, width: 22, height: 22, borderRadius: "var(--pill)", backgroundColor: "var(--primary)", border: "2px solid var(--background)", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ position: "absolute", right: -2, bottom: -2, width: 22, height: 22, borderRadius: 999, backgroundColor: "var(--primary)", border: "2px solid var(--background)", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <CheckIcon size={13} strokeWidth={3} />
           </span>
         )}
@@ -44,7 +44,7 @@ function AppButton({ label, color, icon, onClick }: { label: string; color: stri
       onClick={onClick}
       style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, width: 72, flexShrink: 0, background: "none", border: "none", color: "var(--foreground)", cursor: "pointer", padding: 0 }}
     >
-      <span style={{ width: 56, height: 56, borderRadius: "var(--pill)", background: color, color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 700 }}>
+      <span style={{ width: 56, height: 56, borderRadius: 999, background: color, color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 700 }}>
         {icon}
       </span>
       <span style={{ fontSize: 12 }}>{label}</span>
@@ -240,7 +240,7 @@ export default function ShareSheet({ advert, onClose }: { advert: Advert; onClos
               placeholder={t("Søk etter brukernavn eller skriv e-post")}
               autoCapitalize="none"
               autoCorrect="off"
-              style={{ flex: 1, minWidth: 0, padding: "10px 14px", borderRadius: "var(--pill)", border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 16 }}
+              style={{ flex: 1, minWidth: 0, padding: "10px 14px", borderRadius: 999, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 16 }}
             />
           ) : (
             <>

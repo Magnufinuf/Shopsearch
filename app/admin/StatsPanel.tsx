@@ -117,7 +117,7 @@ export default function StatsPanel({ productTitles }: { productTitles: Record<st
 
   return (
     <section style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "20px 24px", marginBottom: 24 }}>
-      <h2 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 18, fontWeight: 600, margin: "0 0 4px" }}>
+      <h2 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 18, fontWeight: 600, margin: "0 0 4px" }}>
         Besøk fra Scavenger
       </h2>
       <p style={{ margin: "0 0 16px", fontSize: 13, opacity: 0.6 }}>Hvor mange som har gått til butikken din via Scavenger.</p>

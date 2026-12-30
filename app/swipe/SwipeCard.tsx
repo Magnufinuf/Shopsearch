@@ -104,7 +104,7 @@ export default function SwipeCard({
         flexDirection: "column",
         borderRadius: 22,
         overflow: "hidden",
-        backgroundColor: "var(--surface)",
+        backgroundColor: "var(--background)",
         border: "1px solid var(--border)",
         boxShadow: active ? "0 10px 30px rgba(0,0,0,0.14)" : "0 4px 14px rgba(0,0,0,0.08)",
         transform,

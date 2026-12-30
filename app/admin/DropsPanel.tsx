@@ -72,7 +72,7 @@ export default function DropsPanel() {
 
   return (
     <section style={{ border: "1px solid var(--border)", borderRadius: 16, padding: "20px 24px" }}>
-      <h2 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 6 }}>Drops</h2>
+      <h2 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 18, fontWeight: 600, marginTop: 0, marginBottom: 6 }}>Drops</h2>
       <p style={{ opacity: 0.75, margin: "0 0 14px", fontSize: 14 }}>
         Har du et slipp på vei? Legg det inn her. Det vises med nedtelling på Scavenger, og alle som trykker «Varsle meg» får e-post når det slippes.
         Vi finner også drops automatisk: legg ut produktet med «kommer snart», «drop» eller en tagg som drop-2 (gjerne med dato i teksten), så dukker det opp her av seg selv.

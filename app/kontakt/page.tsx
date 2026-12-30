@@ -50,7 +50,7 @@ export default function KontaktPage() {
 
   return (
     <main style={{ padding: "48px 24px", maxWidth: 520, margin: "0 auto" }}>
-      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 28, fontWeight: 600, marginBottom: 8 }}>
+      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 28, fontWeight: 600, marginBottom: 8 }}>
         {t("Kontakt oss")}
       </h1>
       <p style={{ opacity: 0.7, fontSize: 14, marginBottom: 24 }}>

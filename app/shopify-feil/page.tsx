@@ -31,7 +31,7 @@ export default function ShopifyFeil() {
       <div style={{ width: "100%", maxWidth: 420, textAlign: "center" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="" style={{ width: 56, height: 56, objectFit: "contain", margin: "0 auto 14px", display: "block" }} />
-        <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 600, margin: "0 0 10px" }}>
+        <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 26, fontWeight: 600, margin: "0 0 10px" }}>
           {t("Noe gikk galt med tilkoblingen")}
         </h1>
         <p style={{ margin: "0 0 22px", fontSize: 15, opacity: 0.75, lineHeight: 1.5 }}>

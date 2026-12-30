@@ -78,7 +78,7 @@ export default function AlleProdukterPage() {
         ← Tilbake til administrasjon
       </Link>
 
-      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 600, marginBottom: 6 }}>
+      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 26, fontWeight: 600, marginBottom: 6 }}>
         Alle produkter
       </h1>
       <p style={{ opacity: 0.6, fontSize: 14, marginBottom: 24 }}>{domain}</p>

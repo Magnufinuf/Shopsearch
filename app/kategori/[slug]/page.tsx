@@ -139,7 +139,7 @@ export default function KategoriPage() {
               href={`/kategori/${c.slug}`}
               style={{
                 padding: "6px 14px",
-                borderRadius: "var(--pill)",
+                borderRadius: 999,
                 border: "1px solid var(--border)",
                 fontSize: 13,
                 textDecoration: "none",
@@ -159,7 +159,7 @@ export default function KategoriPage() {
               onClick={() => setGender(g)}
               style={{
                 padding: "6px 14px",
-                borderRadius: "var(--pill)",
+                borderRadius: 999,
                 border: "1px solid var(--border)",
                 fontSize: 13,
                 cursor: "pointer",
@@ -179,7 +179,7 @@ export default function KategoriPage() {
               onClick={() => setPriceRange(r.key)}
               style={{
                 padding: "6px 14px",
-                borderRadius: "var(--pill)",
+                borderRadius: 999,
                 border: "1px solid var(--border)",
                 fontSize: 13,
                 cursor: "pointer",
@@ -204,7 +204,7 @@ export default function KategoriPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("F.eks. str. M under 1000 kr")}
-            className="flex-1 rounded-lg border px-5 py-3 text-base outline-none"
+            className="flex-1 rounded-full border px-5 py-3 text-base outline-none"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--background)",
@@ -213,7 +213,7 @@ export default function KategoriPage() {
           />
           <button
             type="submit"
-            className="rounded-lg px-6 py-3 font-medium text-white transition-colors"
+            className="rounded-full px-6 py-3 font-medium text-white transition-colors"
             style={{ backgroundColor: "var(--primary)" }}
           >
             {t("Søk")}

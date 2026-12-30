@@ -150,7 +150,7 @@ export default function InnboksPage() {
   if (!authenticated) {
     return (
       <main style={{ padding: "48px 24px", maxWidth: 420, margin: "0 auto" }}>
-        <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 600, marginBottom: 20 }}>
+        <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 26, fontWeight: 600, marginBottom: 20 }}>
           {t("Innboks")}
         </h1>
         <form onSubmit={handleLogin}>
@@ -196,7 +196,7 @@ export default function InnboksPage() {
 
   return (
     <main style={{ padding: "48px 24px", maxWidth: 720, margin: "0 auto" }}>
-      <h1 style={{ fontFamily: "var(--font-heading), sans-serif", fontSize: 26, fontWeight: 600, marginBottom: 24 }}>
+      <h1 style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 26, fontWeight: 600, marginBottom: 24 }}>
         {t("Innboks")}
       </h1>
 

@@ -192,7 +192,7 @@ export default function MinSide() {
             onClick={() => setTab(key)}
             style={{
               padding: "8px 16px",
-              borderRadius: "var(--pill)",
+              borderRadius: 999,
               border: "1px solid var(--border)",
               backgroundColor: tab === key ? "var(--primary)" : "transparent",
               color: tab === key ? "white" : "var(--foreground)",
@@ -206,7 +206,7 @@ export default function MinSide() {
           >
             {label}
             {badge > 0 && (
-              <span style={{ backgroundColor: "#e05252", color: "white", borderRadius: "var(--pill)", fontSize: 11, padding: "1px 7px" }}>{badge}</span>
+              <span style={{ backgroundColor: "#e05252", color: "white", borderRadius: 999, fontSize: 11, padding: "1px 7px" }}>{badge}</span>
             )}
           </button>
         ))}
