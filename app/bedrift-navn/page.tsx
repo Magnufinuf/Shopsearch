@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { fetchSession } from "@/lib/session-client";
 import PricingNotice from "../components/PricingNotice";
-import { useT } from "@/lib/i18n";
 
 // Bare interne stier, så lenken ikke kan sende folk til en annen nettside.
 function nextPath(): string {
@@ -13,7 +12,6 @@ function nextPath(): string {
 
 // Butikker må velge navn (vises for kundene) før de kan bruke Scavenger. Logo kan lastes opp her eller senere.
 export default function BedriftNavn() {
-  const t = useT();
   const [shop, setShop] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -58,7 +56,7 @@ export default function BedriftNavn() {
   function chooseFile(f: File | null) {
     setError("");
     if (f && f.size > 2 * 1024 * 1024) {
-      setError(t("Bildet er for stort. Maks 2 MB."));
+      setError("Bildet er for stort. Maks 2 MB.");
       return;
     }
     setFile(f);
@@ -76,7 +74,7 @@ export default function BedriftNavn() {
     const fail = async (res: Response) => {
       const data = await res.json().catch(() => ({}));
       setSaving(false);
-      setError(t(data.error || "Noe gikk galt, prøv igjen."));
+      setError(data.error || "Noe gikk galt, prøv igjen.");
     };
 
     if (file) {
@@ -95,16 +93,16 @@ export default function BedriftNavn() {
 
     // Sjekk at alt faktisk ble lagret før vi går videre, så ingen sendes tilbake hit uten å vite hvorfor.
     const s = await fetchSession();
-    const missing = [!s.displayName && t("navn"), s.contactEmailSupported && !s.contactEmail && t("e-post")].filter(Boolean);
+    const missing = [!s.displayName && "navn", s.contactEmailSupported && !s.contactEmail && "e-post"].filter(Boolean);
     if (missing.length) {
       setSaving(false);
-      setError(t("Dette ble ikke lagret: {felt}. Prøv igjen, eller kontakt oss hvis det fortsetter.", { felt: missing.join(", ") }));
+      setError(`Dette ble ikke lagret: ${missing.join(" og ")}. Prøv igjen, eller kontakt oss hvis det fortsetter.`);
       return;
     }
     window.location.assign(nextPath());
   }
 
-  if (!shop) return <p style={{ padding: 24, opacity: 0.6 }}>{t("Laster...")}</p>;
+  if (!shop) return <p style={{ padding: 24, opacity: 0.6 }}>Laster...</p>;
 
   const shownLogo = preview || logoUrl;
   // Logo er valgfritt (kan legges til senere under Butikkinnstillinger), navn er påkrevd.
@@ -114,8 +112,8 @@ export default function BedriftNavn() {
     <main style={{ minHeight: "var(--page-h)", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 16px" }}>
       <form onSubmit={save} style={{ width: "100%", maxWidth: 380, display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ textAlign: "center", marginBottom: 8 }}>
-          <h1 style={{ fontSize: 26, fontWeight: 600, margin: "0 0 6px" }}>{t("Sett opp butikken din")}</h1>
-          <p style={{ margin: 0, opacity: 0.65, fontSize: 14 }}>{t("Navnet og logoen vises for kundene på produktene og annonsene dine.")}</p>
+          <h1 style={{ fontSize: 26, fontWeight: 600, margin: "0 0 6px" }}>Sett opp butikken din</h1>
+          <p style={{ margin: 0, opacity: 0.65, fontSize: 14 }}>Navnet og logoen vises for kundene på produktene og annonsene dine.</p>
         </div>
 
         {logoSupported && (
@@ -139,38 +137,38 @@ export default function BedriftNavn() {
                 <span style={{ fontSize: 13, opacity: 0.6, color: "#333" }}>Logo</span>
               )}
             </span>
-            <span style={{ fontSize: 14, color: "var(--primary)", fontWeight: 600 }}>{shownLogo ? t("Bytt logo") : t("Last opp logo")}</span>
+            <span style={{ fontSize: 14, color: "var(--primary)", fontWeight: 600 }}>{shownLogo ? "Bytt logo" : "Last opp logo"}</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseFile(e.target.files?.[0] || null)} style={{ display: "none" }} />
           </label>
         )}
 
-        <label style={{ fontSize: 13, fontWeight: 600 }}>{t("Navn på butikken")}</label>
+        <label style={{ fontSize: 13, fontWeight: 600 }}>Navn på butikken</label>
         <input
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          placeholder={t("F.eks. Auto Collections")}
+          placeholder="F.eks. Auto Collections"
           aria-invalid={tried && name.trim().length < 2}
           style={{ width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 16, boxSizing: "border-box" }}
         />
-        {tried && name.trim().length < 2 && <p style={{ margin: "-6px 0 0", fontSize: 13, color: "#e05252" }}>{t("Skriv inn navnet på butikken.")}</p>}
+        {tried && name.trim().length < 2 && <p style={{ margin: "-6px 0 0", fontSize: 13, color: "#e05252" }}>Skriv inn navnet på butikken.</p>}
         {emailSupported && (
           <>
-            <label style={{ fontSize: 13, fontWeight: 600 }}>{t("E-post")}</label>
+            <label style={{ fontSize: 13, fontWeight: 600 }}>E-post</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={t("post@dinbutikk.no")}
+              placeholder="post@butikken.no"
               aria-invalid={tried && !validEmail}
               autoComplete="email"
               style={{ width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid var(--border)", backgroundColor: "transparent", color: "var(--foreground)", fontSize: 16, boxSizing: "border-box" }}
             />
             {tried && !validEmail ? (
-              <p style={{ margin: "-4px 0 0", fontSize: 13, color: "#e05252" }}>{email.trim() ? t("E-postadressen ser feil ut.") : t("Skriv inn en e-postadresse.")}</p>
+              <p style={{ margin: "-4px 0 0", fontSize: 13, color: "#e05252" }}>{email.trim() ? "E-postadressen ser feil ut." : "Skriv inn en e-postadresse."}</p>
             ) : (
-              <p style={{ margin: "-4px 0 0", fontSize: 12, opacity: 0.6 }}>{t("Hit sender vi viktige beskjeder om butikken.")}</p>
+              <p style={{ margin: "-4px 0 0", fontSize: 12, opacity: 0.6 }}>Hit sender vi viktige beskjeder om butikken.</p>
             )}
           </>
         )}
@@ -180,9 +178,9 @@ export default function BedriftNavn() {
           disabled={saving}
           style={{ width: "100%", padding: "13px 20px", borderRadius: 12, backgroundColor: "var(--primary)", color: "white", border: "none", fontWeight: 600, fontSize: 15, cursor: "pointer", opacity: saving ? 0.6 : 1 }}
         >
-          {saving ? t("Lagrer...") : t("Fortsett")}
+          {saving ? "Lagrer..." : "Fortsett"}
         </button>
-        <p style={{ margin: 0, fontSize: 12, opacity: 0.55, textAlign: "center" }}>{t("Du kan endre dette senere under Administrasjon → Butikkinnstillinger.")}</p>
+        <p style={{ margin: 0, fontSize: 12, opacity: 0.55, textAlign: "center" }}>Du kan endre dette senere under Administrasjon → Butikkinnstillinger.</p>
         {error && <p style={{ color: "#e05252", fontSize: 14, margin: 0, textAlign: "center" }}>{error}</p>}
       </form>
     </main>
