@@ -51,21 +51,26 @@ function cachedDict(lang: Lang): Record<string, string> | undefined {
   return undefined;
 }
 
-export function loadDict(lang: Lang) {
+const RETRY_MS = [2000, 6000]; // feiler oversettelsen, prøves den igjen så siden ikke blir stående på engelsk
+
+export function loadDict(lang: Lang, attempt = 0) {
   if (lang === "no" || cachedDict(lang) || loading.has(lang)) return;
   loading.add(lang);
   fetch(`/api/translations?lang=${encodeURIComponent(lang)}&v=${TRANSLATION_VERSION}-${DICT_REVISION}`)
     .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null)
     .then((data) => {
-      if (!data?.translations) return;
+      loading.delete(lang);
+      if (!data?.translations) {
+        if (attempt < RETRY_MS.length) setTimeout(() => loadDict(lang, attempt + 1), RETRY_MS[attempt]);
+        return;
+      }
       dicts[lang] = data.translations;
       try {
         localStorage.setItem(dictKey(lang), JSON.stringify(data.translations));
       } catch {}
       notify();
-    })
-    .catch(() => {})
-    .finally(() => loading.delete(lang));
+    });
 }
 
 function subscribe(onChange: () => void) {
