@@ -13,7 +13,7 @@ const navItems = [
   { href: "/for-deg", label: "For deg" },
   { href: "/outfit", label: "AI-outfit" },
   { href: "/swipe", label: "Swipe" },
-  { href: "/adverts", label: "Annonser" },
+  { href: "/adverts", label: "Finds" },
   { href: "/min-side", label: "Min side" },
   { href: "/innstillinger", label: "Innstillinger" },
 ];

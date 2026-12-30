@@ -19,7 +19,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/app-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Annonser", url: "/adverts" },
+      { name: "Finds", url: "/adverts" },
       { name: "Min side", url: "/min-side" },
     ],
   };

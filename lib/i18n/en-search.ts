@@ -38,6 +38,7 @@ export const EN_SEARCH: Record<string, string> = {
   "produkt": "product",
   "produkter": "products",
   "annonse": "ad",
+  "Annonse": "Ad",
   "annonser": "ads",
   "Lavest pris": "Lowest price",
   "Høyest pris": "Highest price",
@@ -137,7 +138,6 @@ export const EN_SEARCH: Record<string, string> = {
   "Lagre produktet": "Save product",
 
   // Meny
-  "Annonser": "Ads",
   "Min side": "My page",
   "Innstillinger": "Settings",
   "Administrasjon": "Admin",

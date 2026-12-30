@@ -73,14 +73,12 @@ export const EN_ACCOUNT: Record<string, string> = {
   "Ingen brukernavn ennå": "No username yet",
   "Velg brukernavn": "Choose username",
   "Produkter ({antall})": "Products ({antall})",
-  "Annonser ({antall})": "Ads ({antall})",
   "Mottatt ({antall})": "Received ({antall})",
   "Du har ikke lagret noen produkter ennå. Trykk på hjertet på et produkt i":
     "You haven't saved any products yet. Tap the heart on a product in",
   "søket": "search",
   "for å lagre det her.": "to save it here.",
   "Du har ikke lagret noe ennå. Trykk ♡ på en annonse under": "You haven't saved anything yet. Tap ♡ on an ad under",
-  "Annonser": "Ads",
   "for å lagre den her.": "to save it here.",
   "Ingen har sendt deg noe ennå. Når noen sender deg en annonse, dukker den opp her.":
     "Nobody has sent you anything yet. When someone sends you an ad, it will show up here.",

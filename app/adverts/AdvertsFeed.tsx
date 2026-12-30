@@ -108,7 +108,11 @@ export function AdvertSlide({
           )}
           <div style={{ minWidth: 0, flex: 1 }}>
             <p style={{ margin: 0, fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</p>
-            {category && <p style={{ margin: 0, fontSize: 12, opacity: 0.75 }}>{t(category.label)}</p>}
+            {/* Innleggene er reklame, og det skal synes (markedsføringsloven § 3). */}
+            <p style={{ margin: "2px 0 0", fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ padding: "1px 6px", borderRadius: 4, backgroundColor: "rgba(255,255,255,0.92)", color: "#111", fontWeight: 700, fontSize: 11 }}>{t("Annonse")}</span>
+              {category && <span style={{ opacity: 0.85 }}>{t(category.label)}</span>}
+            </p>
           </div>
           </Link>
           {/* Produktannonse: rett til produktet. Butikkannonse: til forsiden av butikken. */}

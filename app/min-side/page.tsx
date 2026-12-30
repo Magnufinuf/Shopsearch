@@ -183,7 +183,7 @@ export default function MinSide() {
         {(
           [
             ["produkter", t("Produkter ({antall})", { antall: products.length }), 0],
-            ["lagret", t("Annonser ({antall})", { antall: adverts.length }), 0],
+            ["lagret", `Finds (${adverts.length})`, 0],
             ["mottatt", t("Mottatt ({antall})", { antall: inbox.length }), inbox.filter((i) => !i.seen).length],
           ] as const
         ).map(([key, label, badge]) => (
@@ -230,7 +230,7 @@ export default function MinSide() {
         (adverts.length === 0 ? (
           <p style={{ opacity: 0.7 }}>
             {t("Du har ikke lagret noe ennå. Trykk ♡ på en annonse under")}{" "}
-            <Link href="/adverts" style={{ color: "var(--primary)" }}>{t("Annonser")}</Link> {t("for å lagre den her.")}
+            <Link href="/adverts" style={{ color: "var(--primary)" }}>Finds</Link> {t("for å lagre den her.")}
           </p>
         ) : (
           <div style={grid}>
