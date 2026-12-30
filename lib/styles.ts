@@ -56,7 +56,7 @@ export const STYLES: StyleDef[] = [
     label: "Friluft",
     aliases: ["friluft", "gorpcore", "outdoor", "tur", "turklær", "friluftsklær", "hiking", "fjelltur"],
     keywords: [
-      "gorpcore", "outdoor", "friluft", "fleece", "skalljakke", "shell", "gore-tex", "goretex", "dunjakke",
+      "gorpcore", "outdoor", "friluft", "fleecejakke", "fleece jacket", "skalljakke", "shell jacket", "gore-tex", "goretex", "dunjakke",
       "puffer", "anorak", "arc'teryx", "arcteryx", "the north face", "patagonia", "salomon", "bergans", "norrøna",
     ],
   },
@@ -73,6 +73,9 @@ export const STYLES: StyleDef[] = [
     keywords: ["vintage", "retro", "y2k", "90s", "80s", "70s", "faded", "thrift", "throwback"],
   },
 ];
+
+// Stilene som vises på forsiden. Friluft kan fortsatt søkes på, men har ingen produkter å vise.
+export const FRONT_STYLES = STYLES.filter((s) => s.slug !== "friluft");
 
 function matchesWord(text: string, word: string): boolean {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
