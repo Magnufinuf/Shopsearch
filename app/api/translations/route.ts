@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { EN } from "@/lib/i18n/en";
-import { TRANSLATION_VERSION, isSupportedLang, languageName } from "@/lib/i18n/languages";
+import { isSupportedLang, languageName } from "@/lib/i18n/languages";
 
 // Oversetter nettsiden til et språk med Claude første gang noen velger det.
 // Svaret lagres i 30 dager, så hvert språk oversettes bare én gang.
@@ -11,7 +11,7 @@ import { TRANSLATION_VERSION, isSupportedLang, languageName } from "@/lib/i18n/l
 export const maxDuration = 120;
 
 const MODEL = process.env.AI_SEARCH_MODEL || "claude-opus-5-5";
-const CHUNK = 60; // tekster per kall, flere kall går samtidig
+const GROUPS = 16; // kall som går samtidig, rundt 30 tekster i hvert
 
 const SCHEMA = {
   type: "object",
@@ -45,26 +45,40 @@ Return the translations in the same order, one per input text.`,
   return out;
 }
 
-async function translateAll(lang: string): Promise<Record<string, string>> {
-  const client = new Anthropic();
-  const language = `${languageName(lang, "en")} (${lang})`;
-  const entries = Object.entries(EN);
-  const chunks: [string, string][][] = [];
-  for (let i = 0; i < entries.length; i += CHUNK) chunks.push(entries.slice(i, i + CHUNK));
-
-  const results = await Promise.all(chunks.map((chunk) => translateChunk(client, language, chunk.map(([, en]) => en))));
-  const dict: Record<string, string> = {};
-  chunks.forEach((chunk, c) =>
-    chunk.forEach(([key, en], i) => {
-      const translated = results[c][i];
-      // Mangler en plassholder, brukes engelsk for den teksten.
-      dict[key] = typeof translated === "string" && translated && placeholders(translated) === placeholders(en) ? translated : en;
-    })
-  );
-  return dict;
+// Tekstene deles i faste grupper etter innhold. Endres én tekst, oversettes bare gruppen den ligger i,
+// og feiler én gruppe, er de andre allerede lagret til neste forsøk.
+function groups(): [string, string][][] {
+  const out: [string, string][][] = Array.from({ length: GROUPS }, () => []);
+  for (const [key, en] of Object.entries(EN)) {
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+    out[h % GROUPS].push([key, en]);
+  }
+  return out.filter((g) => g.length > 0);
 }
 
-const translateCached = unstable_cache(translateAll, ["translations-v2", TRANSLATION_VERSION, MODEL], { revalidate: 30 * 86400 });
+const translateGroup = unstable_cache(
+  async (lang: string, texts: string[]) => translateChunk(new Anthropic(), `${languageName(lang, "en")} (${lang})`, texts),
+  ["translations-v3", MODEL],
+  { revalidate: 30 * 86400 }
+);
+
+async function translateAll(lang: string): Promise<Record<string, string>> {
+  const all = groups();
+  // Venter på alle, også når én feiler, så det som ble ferdig blir lagret.
+  const results = await Promise.allSettled(all.map((group) => translateGroup(lang, group.map(([, en]) => en))));
+  const dict: Record<string, string> = {};
+  all.forEach((group, g) => {
+    const result = results[g];
+    if (result.status === "rejected") throw result.reason;
+    group.forEach(([key, en], i) => {
+      const translated = result.value[i];
+      // Mangler en plassholder, brukes engelsk for den teksten.
+      dict[key] = typeof translated === "string" && translated && placeholders(translated) === placeholders(en) ? translated : en;
+    });
+  });
+  return dict;
+}
 
 export async function GET(request: NextRequest) {
   const lang = request.nextUrl.searchParams.get("lang");
@@ -73,7 +87,7 @@ export async function GET(request: NextRequest) {
   if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: "Oversettelse er ikke satt opp." }, { status: 503 });
 
   try {
-    const translations = await translateCached(lang);
+    const translations = await translateAll(lang);
     return NextResponse.json(
       { translations },
       // Samme versjon gir samme svar: la nettleseren og Vercel huske det.

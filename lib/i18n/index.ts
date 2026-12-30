@@ -51,6 +51,22 @@ function cachedDict(lang: Lang): Record<string, string> | undefined {
   return undefined;
 }
 
+// Oversettelsen fra forrige versjon av siden. Brukes til den nye er ferdig, så siden ikke hopper til engelsk.
+const older: Record<string, Record<string, string>> = {};
+function olderDict(lang: Lang): Record<string, string> {
+  if (older[lang]) return older[lang];
+  older[lang] = {};
+  try {
+    const key = Object.keys(localStorage).find((k) => k.startsWith(`scavenger_dict_${lang}_`) && k !== dictKey(lang));
+    if (key) older[lang] = JSON.parse(localStorage.getItem(key) || "{}") || {};
+  } catch {}
+  return older[lang];
+}
+
+function removeOlder(lang: Lang) {
+  for (const k of Object.keys(localStorage)) if (k.startsWith(`scavenger_dict_${lang}_`) && k !== dictKey(lang)) localStorage.removeItem(k);
+}
+
 const RETRY_MS = [2000, 6000]; // feiler oversettelsen, prøves den igjen så siden ikke blir stående på engelsk
 
 export function loadDict(lang: Lang, attempt = 0) {
@@ -67,6 +83,7 @@ export function loadDict(lang: Lang, attempt = 0) {
       }
       dicts[lang] = data.translations;
       try {
+        removeOlder(lang);
         localStorage.setItem(dictKey(lang), JSON.stringify(data.translations));
       } catch {}
       notify();
@@ -94,7 +111,7 @@ function useDictReady(lang: Lang): boolean {
 // Oversetter norsk tekst. {navn} i teksten byttes ut med vars.navn.
 export function translate(lang: Lang, text: string, vars?: Record<string, string | number>): string {
   let out = text;
-  if (lang !== "no") out = cachedDict(lang)?.[text] ?? EN[text] ?? text;
+  if (lang !== "no") out = (cachedDict(lang) ?? olderDict(lang))[text] ?? EN[text] ?? text;
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
   return out;
 }
