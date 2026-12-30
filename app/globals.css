@@ -193,6 +193,12 @@ h1, h2, h3 {
   }
 }
 
+/* Navnet Scavenger i håndskrift. */
+.sc-logo-text {
+  font-family: var(--font-logo), cursive;
+  font-weight: 400;
+}
+
 /* Stilene på forsiden: bilder side om side. Blir det mange, blar man sidelengs. */
 .sc-style-tiles {
   display: grid;

@@ -61,7 +61,7 @@ export default function Sidebar() {
   const logo = (
     <Link href="/" onClick={close} style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <img src="/logo.png" alt="Scavenger" style={{ width: 32, height: 32, objectFit: "contain" }} />
-      <span style={{ fontFamily: "var(--font-heading), Georgia, serif", fontSize: 22, fontWeight: 600, color: "var(--primary)" }}>
+      <span className="sc-logo-text" style={{ fontSize: 40, lineHeight: "32px", color: "var(--primary)" }}>
         Scavenger
       </span>
     </Link>
