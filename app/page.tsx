@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
 import { STYLES } from "@/lib/styles";
@@ -9,11 +9,13 @@ import { CurrencyInfo, convertPrice, fetchCurrencyInfo } from "@/lib/currency";
 import { logSearch } from "@/lib/search-log";
 import { buildSuggestIndex, suggest } from "@/lib/suggestions";
 import { useLang, useT } from "@/lib/i18n";
+import { useTypedPlaceholder } from "@/lib/typed-placeholder";
 import { useRouter } from "next/navigation";
 import { recommend } from "@/lib/for-you";
-import { dailyPicks, dayNumber, isRecent, rowSize } from "@/lib/front-page";
+import { dailyDeck, dailyPicks, dayNumber, isRecent, rowSize } from "@/lib/front-page";
 import { DropsRow } from "./components/DropCard";
 import ForYouConsent, { useForYouChoice } from "./components/ForYouConsent";
+import FrontSwipe from "./components/FrontSwipe";
 import ProductCard from "./components/ProductCard";
 import InstallPrompt from "./components/InstallPrompt";
 import SearchSuggestions from "./components/SearchSuggestions";
@@ -76,11 +78,11 @@ function ProductRow({ title, products, currencyInfo, onMore }: { title: string; 
   );
 }
 
-// Dagens utvalg: ett stort produkt og fire små. Byttes automatisk hver dag.
-function DailyPicks({ products, currencyInfo }: { products: Product[]; currencyInfo: CurrencyInfo | null }) {
+// Dagens utvalg: en bunke å sveipe på og fire små produkter. Byttes automatisk hver dag.
+function DailyPicks({ deck, products, currencyInfo }: { deck: Product[]; products: Product[]; currencyInfo: CurrencyInfo | null }) {
   const t = useT();
   const lang = useLang();
-  if (products.length === 0) return null;
+  if (deck.length === 0) return null;
   const date = new Date().toLocaleDateString(lang === "no" ? "nb-NO" : lang, { day: "numeric", month: "long", timeZone: "Europe/Oslo" });
   return (
     <section style={{ width: "100%", textAlign: "left" }}>
@@ -89,10 +91,11 @@ function DailyPicks({ products, currencyInfo }: { products: Product[]; currencyI
         <span style={{ fontSize: 13, opacity: 0.55 }}>{date}</span>
       </div>
       <div className="grid w-full grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
-        {products.map((p, i) => (
-          <div key={p.id} className={i === 0 ? "col-span-2 sm:row-span-2" : undefined}>
-            <ProductCard p={p} currencyInfo={currencyInfo} source="forside" hideStoreLink />
-          </div>
+        <div className="col-span-2 sm:row-span-2">
+          <FrontSwipe products={deck} currencyInfo={currencyInfo} />
+        </div>
+        {products.map((p) => (
+          <ProductCard key={p.id} p={p} currencyInfo={currencyInfo} source="forside" hideStoreLink />
         ))}
       </div>
     </section>
@@ -103,6 +106,13 @@ export default function Home() {
   const lang = useLang();
   const t = useT();
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  useTypedPlaceholder(searchInput, t("F.eks. noe varmt til vinteren under 1000 kr"), [
+    t("t-skjorte med bil"),
+    t("grå hettegenser med glidelås"),
+    t("old money-genser"),
+    t("klokke til gave"),
+  ]);
   const [results, setResults] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -281,10 +291,11 @@ export default function Home() {
 
   return (
     <div
-      className="flex min-h-screen flex-col items-center px-6 py-16"
-      style={{ backgroundColor: "var(--background)", color: "var(--foreground)" }}
+      className="flex min-h-screen flex-col items-center px-6 py-10 sm:py-16"
+      // clip: kort som sveipes ut skal ikke gjøre siden bredere.
+      style={{ backgroundColor: "var(--background)", color: "var(--foreground)", overflowX: "clip" }}
     >
-      <main className="flex w-full max-w-2xl flex-col items-center gap-8 text-center">
+      <main className="flex w-full max-w-2xl flex-col items-center gap-6 text-center sm:gap-8">
         <img
           src="/logo.png"
           alt="Scavenger"
@@ -298,7 +309,9 @@ export default function Home() {
         </p>
         <form onSubmit={handleSearch} className="flex w-full max-w-lg gap-2" style={{ position: "relative" }}>
           <input
+            ref={searchInput}
             type="text"
+            aria-label={t("Søk")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -505,7 +518,11 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
   const featured = take(mixed.filter((p) => p.boosted));
   // Lignende produkter som det du har trykket på og lagret (lagret i nettleseren).
   const forYou = forYouChoice === "on" ? take(recommend(catalog, 24)) : [];
-  const daily = take(dailyPicks(catalog.filter((p) => !used.has(p.id)), dayNumber()), 5);
+  // Bunken viser også produkter som ligger lenger ned, siden bare det øverste kortet synes.
+  const today = dayNumber();
+  const [lead, ...small] = dailyPicks(catalog.filter((p) => !used.has(p.id)), today);
+  const deck = lead ? dailyDeck(catalog, lead, small, today) : [];
+  take(small, small.length);
   // Bare ting som faktisk er nye.
   const newest = takeRow(catalog.filter((p) => isRecent(p)).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
   const cheap = takeRow(mixed.filter((p) => priceOf(p) <= 500));
@@ -522,7 +539,7 @@ function FrontSections({ catalog, currencyInfo, onSearch }: { catalog: Product[]
       {featured.length >= 1 && <ProductRow title={t("Fremhevet")} products={featured} currencyInfo={currencyInfo} />}
       <DropsRow title={t("Kommende drops")} />
       {forYou.length >= 2 && <ProductRow title={t("For deg")} products={forYou} currencyInfo={currencyInfo} onMore={() => router.push("/for-deg")} />}
-      <DailyPicks products={daily} currencyInfo={currencyInfo} />
+      <DailyPicks deck={deck} products={small} currencyInfo={currencyInfo} />
       {forYouChoice === null && <ForYouConsent />}
       {newest.length >= 2 && <ProductRow title={t("Nytt nå")} products={newest} currencyInfo={currencyInfo} />}
       {cheap.length >= 2 && <ProductRow title={t("Under 500 kr")} products={cheap} currencyInfo={currencyInfo} onMore={() => onSearch("under 500")} />}

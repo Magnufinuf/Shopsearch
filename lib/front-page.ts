@@ -31,7 +31,7 @@ export function rowSize(total: number): number {
   return Math.min(12, Math.max(3, Math.ceil(total / 5)));
 }
 
-// Dagens utvalg: samme for alle hele dagen, nytt i morgen. Det første produktet vises stort
+// Dagens utvalg: samme for alle hele dagen, nytt i morgen. Det første produktet ligger øverst i sveipebunken
 // og er aldri det samme to dager på rad. Butikker og typer plagg blandes.
 export function dailyPicks<T extends FrontProduct>(products: T[], day: number, count = 5): T[] {
   if (products.length < 3) return [];
@@ -49,4 +49,11 @@ export function dailyPicks<T extends FrontProduct>(products: T[], day: number, c
     others.splice(others.indexOf(next), 1);
   }
   return picks;
+}
+
+// Kortene i sveipebunken: dagens første, og så helst produkter som ikke vises rett ved siden av.
+export function dailyDeck<T extends FrontProduct>(products: T[], lead: T, beside: T[], day: number, count = 5): T[] {
+  const taken = new Set([lead, ...beside].map((p) => p.id));
+  const byDay = (list: T[]) => [...list].sort((a, b) => hash(`bunke${day}:${a.id}`) - hash(`bunke${day}:${b.id}`));
+  return [lead, ...byDay(products.filter((p) => !taken.has(p.id))), ...byDay(beside)].slice(0, count);
 }
