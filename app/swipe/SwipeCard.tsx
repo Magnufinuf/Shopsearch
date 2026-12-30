@@ -13,9 +13,7 @@ const FLICK_VELOCITY = 0.5; // px per ms
 const TAP_SLOP = 6; // px
 
 function storeLabel(p: TasteProduct): string {
-  const store = p.storeDomain ? p.storeDomain.replace(/\.myshopify\.com$/i, "") : "";
-  if (!store || store.toLowerCase() === p.vendor.toLowerCase().replace(/\s+/g, "-")) return p.vendor;
-  return p.vendor ? `${p.vendor} · ${store}` : store;
+  return p.vendor || (p.storeDomain || "").replace(/\.myshopify\.com$/i, "");
 }
 
 export default function SwipeCard({
