@@ -7,8 +7,11 @@ import PlatformSearch from "../components/PlatformSearch";
 import PricingNotice from "../components/PricingNotice";
 import type { Platform } from "@/lib/platforms";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
+import LanguageSelect from "../components/LanguageSelect";
 
 export default function Registrer() {
+  const t = useT();
   // Plattformen butikken valgte i søket (andre enn Shopify, WooCommerce og Wix kobler til med feed).
   const [picked, setPicked] = useState<Platform | null>(null);
   const pickPlatform = (p: Platform) => setPicked(p);
@@ -45,13 +48,13 @@ export default function Registrer() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Noe gikk galt");
+        throw new Error(data.error || "Noe gikk galt, prøv igjen.");
       }
 
       setStatus("success");
     } catch (err) {
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "Ukjent feil");
+      setErrorMsg(err instanceof Error ? t(err.message) : t("Noe gikk galt, prøv igjen."));
     }
   }
 
@@ -60,16 +63,16 @@ export default function Registrer() {
       <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 dark:bg-black">
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-semibold text-black dark:text-white">
-            Butikken din er koblet til! 🎉
+            {t("Butikken din er koblet til! 🎉")}
           </h1>
           <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-            Produktene dine vil nå dukke opp i søket automatisk.
+            {t("Produktene dine vil nå dukke opp i søket automatisk.")}
           </p>
           <a
             href="/admin"
             className="mt-6 inline-block rounded-full bg-black px-6 py-3 text-white dark:bg-white dark:text-black"
           >
-            Gå til administrasjon
+            {t("Gå til administrasjon")}
           </a>
         </div>
       </div>
@@ -79,22 +82,23 @@ export default function Registrer() {
   return (
     <div className="flex flex-col items-center px-6 py-16" style={{ minHeight: "var(--page-h)" }}>
       <main className="w-full max-w-md">
+        <LanguageSelect />
         <h1 className="text-center text-3xl font-semibold" style={{ color: "var(--foreground)" }}>
-          Koble til butikken din
+          {t("Koble til butikken din")}
         </h1>
         <p className="mt-3 text-center" style={{ color: "var(--foreground)", opacity: 0.7 }}>
-          Produktene dine blir søkbare på Scavenger så snart vi har sjekket butikken (vanligvis innen ett døgn).
+          {t("Produktene dine blir søkbare på Scavenger så snart vi har sjekket butikken (vanligvis innen ett døgn).")}
         </p>
 
         <ul className="mt-6 flex flex-col gap-2 text-sm" style={{ color: "var(--foreground)", opacity: 0.85 }}>
-          <li>✓ Ett klikk – ingen nøkler å finne frem</li>
-          <li>✓ Du bestemmer selv hvilke produkter som vises</li>
-          <li>✓ Koble fra når du vil under Administrasjon</li>
+          <li>✓ {t("Ett klikk – ingen nøkler å finne frem")}</li>
+          <li>✓ {t("Du bestemmer selv hvilke produkter som vises")}</li>
+          <li>✓ {t("Koble fra når du vil under Administrasjon")}</li>
         </ul>
 
         <form onSubmit={connectWithShopify} className="mt-8 flex flex-col gap-3">
           <label className="text-sm" style={{ color: "var(--foreground)", opacity: 0.7 }} htmlFor="shop">
-            Butikkens Shopify-adresse
+            {t("Butikkens Shopify-adresse")}
           </label>
           <input
             id="shop"
@@ -102,7 +106,7 @@ export default function Registrer() {
             required
             value={shop}
             onChange={(e) => setShop(e.target.value)}
-            placeholder="dinbutikk.myshopify.com"
+            placeholder={t("dinbutikk.myshopify.com")}
             autoCapitalize="none"
             autoCorrect="off"
             className="rounded-xl border px-4 py-3 text-base"
@@ -114,17 +118,17 @@ export default function Registrer() {
             className="rounded-xl px-6 py-3 font-semibold text-white disabled:opacity-60"
             style={{ backgroundColor: "#5E8E3E" }}
           >
-            Koble til med Shopify
+            {t("Koble til med Shopify")}
           </button>
           <p className="text-center text-xs" style={{ color: "var(--foreground)", opacity: 0.6 }}>
-            Ved å koble til godtar du <a href="/vilkar" className="underline">vilkårene</a> og{" "}
-            <a href="/personvern" className="underline">personvernerklæringen</a>.
+            {t("Ved å koble til godtar du")} <a href="/vilkar" className="underline">{t("vilkårene")}</a> {t("og")}{" "}
+            <a href="/personvern" className="underline">{t("personvernerklæringen")}</a>.
           </p>
         </form>
 
         {/* Pris for butikker utenfor Shopify (Shopify-butikker betaler via Shopify, og appen er gratis nå) */}
         <div className="mt-8">
-          <p style={{ margin: "0 0 8px", fontSize: 13, opacity: 0.6, textAlign: "center" }}>For WooCommerce, Wix og andre plattformer:</p>
+          <p style={{ margin: "0 0 8px", fontSize: 13, opacity: 0.6, textAlign: "center" }}>{t("For WooCommerce, Wix og andre plattformer:")}</p>
           <PricingNotice />
         </div>
 
@@ -132,7 +136,7 @@ export default function Registrer() {
         <div className="mt-8">
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, opacity: 0.5, fontSize: 13 }}>
             <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
-            Bruker du WooCommerce?
+            {t("Bruker du WooCommerce?")}
             <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
           </div>
           <WooConnectForm />
@@ -142,7 +146,7 @@ export default function Registrer() {
         <div className="mt-8">
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, opacity: 0.5, fontSize: 13 }}>
             <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
-            Bruker du Wix?
+            {t("Bruker du Wix?")}
             <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
           </div>
           <WixConnectForm />
@@ -152,7 +156,7 @@ export default function Registrer() {
         <div className="mt-8">
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, opacity: 0.5, fontSize: 13 }}>
             <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
-            Bruker du noe annet?
+            {t("Bruker du noe annet?")}
             <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
           </div>
           <PlatformSearch onPick={pickPlatform} />
@@ -160,14 +164,14 @@ export default function Registrer() {
             <div style={{ marginTop: 14 }}>
               {picked.kind === "feed" ? (
                 <>
-                  <p style={{ margin: "0 0 8px", fontWeight: 600, fontSize: 15 }}>Koble til fra {picked.name}</p>
+                  <p style={{ margin: "0 0 8px", fontWeight: 600, fontSize: 15 }}>{t("Koble til fra {plattform}", { plattform: t(picked.name) })}</p>
                   <FeedConnectForm key={picked.name} platform={picked} />
                 </>
               ) : (
                 <p style={{ margin: 0, fontSize: 14 }}>
-                  {picked.name} har egen tilkobling lenger opp på siden.{" "}
+                  {t("{plattform} har egen tilkobling lenger opp på siden.", { plattform: picked.name })}{" "}
                   <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{ background: "none", border: "none", padding: 0, color: "var(--primary)", fontSize: 14, cursor: "pointer" }}>
-                    Gå dit ↑
+                    {t("Gå dit ↑")}
                   </button>
                 </p>
               )}
@@ -182,37 +186,37 @@ export default function Registrer() {
             className="text-sm underline"
             style={{ color: "var(--foreground)", opacity: 0.6 }}
           >
-            {showManual ? "Skjul manuell oppkobling" : "Har du laget en egen app i Shopify? Koble til manuelt"}
+            {showManual ? t("Skjul manuell oppkobling") : t("Har du laget en egen app i Shopify? Koble til manuelt")}
           </button>
         </div>
 
         {showManual && (
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
-            Butikknavn (valgfritt)
+            {t("Butikknavn (valgfritt)")}
             <input
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="F.eks. Auto Collections"
+              placeholder={t("F.eks. Auto Collections")}
               className="rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
             />
           </label>
 
           <label className="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
-            Shopify-domene
+            {t("Shopify-domene")}
             <input
               type="text"
               required
               value={storeDomain}
               onChange={(e) => setStoreDomain(e.target.value)}
-              placeholder="dinbutikk.myshopify.com"
+              placeholder={t("dinbutikk.myshopify.com")}
               className="rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
             />
           </label>
 
           <label className="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
-            Klient-ID
+            {t("Klient-ID")}
             <input
               type="text"
               required
@@ -223,7 +227,7 @@ export default function Registrer() {
           </label>
 
           <label className="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
-            Hemmelighet
+            {t("Hemmelighet")}
             <input
               type="password"
               required
@@ -238,12 +242,12 @@ export default function Registrer() {
             disabled={status === "loading"}
             className="mt-2 rounded-full bg-black px-6 py-3 font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-black"
           >
-            {status === "loading" ? "Kobler til..." : "Koble til butikken"}
+            {status === "loading" ? t("Kobler til...") : t("Koble til butikken")}
           </button>
 
           <p className="text-xs text-zinc-500">
-            Ved å koble til godtar du <a href="/vilkar" className="underline">vilkårene</a> og{" "}
-            <a href="/personvern" className="underline">personvernerklæringen</a>.
+            {t("Ved å koble til godtar du")} <a href="/vilkar" className="underline">{t("vilkårene")}</a> {t("og")}{" "}
+            <a href="/personvern" className="underline">{t("personvernerklæringen")}</a>.
           </p>
 
           {status === "error" && (
@@ -254,9 +258,7 @@ export default function Registrer() {
 
         {showManual && (
           <p className="mt-6 text-center text-xs text-zinc-400">
-            Du finner Klient-ID og Hemmelighet i Shopify sitt Dev Dashboard,
-            under din app sine Appinnstillinger.
-            Ta vare på hemmeligheten – du bruker den til å logge inn senere.
+            {t("Du finner Klient-ID og Hemmelighet i Shopify sitt Dev Dashboard, under din app sine Appinnstillinger. Ta vare på hemmeligheten – du bruker den til å logge inn senere.")}
           </p>
         )}
       </main>

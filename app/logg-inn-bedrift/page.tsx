@@ -9,6 +9,8 @@ import WixConnectForm from "../components/WixConnectForm";
 import FeedConnectForm from "../components/FeedConnectForm";
 import PlatformSearch from "../components/PlatformSearch";
 import type { Platform } from "@/lib/platforms";
+import { useT } from "@/lib/i18n";
+import LanguageSelect from "../components/LanguageSelect";
 
 const SHOPIFY_GREEN = "#5E8E3E";
 
@@ -65,6 +67,7 @@ const input: React.CSSProperties = {
 };
 
 export default function LoggInnBedrift() {
+  const t = useT();
   // Hentes fra nettleseren (tom liste under server-rendering).
   const [removed, setRemoved] = useState<string[]>([]);
   const accountsJson = useSyncExternalStore(
@@ -159,23 +162,24 @@ export default function LoggInnBedrift() {
       window.location.assign("/admin");
       return;
     }
-    setError(data.error || "Noe gikk galt, prøv igjen.");
+    setError(t(data.error || "Noe gikk galt, prøv igjen."));
     setLoading(false);
   }
 
   return (
     <main style={{ minHeight: "var(--page-h)", display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 16px" }}>
       <div style={{ width: "100%", maxWidth: 400 }}>
+        <LanguageSelect />
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <img src="/logo.png" alt="" style={{ width: 48, height: 48, objectFit: "contain", margin: "0 auto 12px", display: "block" }} />
-          <h1 style={{ fontSize: 28, fontWeight: 600, margin: "0 0 6px" }}>Logg inn på Scavenger</h1>
-          <p style={{ margin: 0, opacity: 0.65, fontSize: 15 }}>For butikker som selger via Scavenger</p>
+          <h1 style={{ fontSize: 28, fontWeight: 600, margin: "0 0 6px" }}>{t("Logg inn på Scavenger")}</h1>
+          <p style={{ margin: 0, opacity: 0.65, fontSize: 15 }}>{t("For butikker som selger via Scavenger")}</p>
         </div>
 
         {/* Tidligere innlogginger på denne enheten */}
         {accounts.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
-            <p style={{ margin: "0 0 2px", fontSize: 13, opacity: 0.6 }}>Velg en butikk for å fortsette</p>
+            <p style={{ margin: "0 0 2px", fontSize: 13, opacity: 0.6 }}>{t("Velg en butikk for å fortsette")}</p>
             {accounts.map((a) => (
               <div key={a.shop} style={{ ...card, padding: 0 }}>
                 <button
@@ -195,8 +199,8 @@ export default function LoggInnBedrift() {
                     forgetAccount(a.shop);
                     setRemoved((r) => [...r, a.shop]);
                   }}
-                  aria-label={`Fjern ${a.name}`}
-                  title="Fjern fra listen"
+                  aria-label={t("Fjern {navn}", { navn: a.name })}
+                  title={t("Fjern fra listen")}
                   style={{ border: "none", background: "none", color: "var(--foreground)", opacity: 0.45, fontSize: 20, padding: "0 16px", cursor: "pointer", alignSelf: "stretch" }}
                 >
                   ×
@@ -213,7 +217,7 @@ export default function LoggInnBedrift() {
             style={{ ...card, justifyContent: "center", backgroundColor: SHOPIFY_GREEN, border: "none", color: "white", fontWeight: 600, fontSize: 15, cursor: "pointer" }}
           >
             <ShopifyIcon />
-            {accounts.length > 0 ? "Bruk en annen Shopify-butikk" : "Fortsett med Shopify"}
+            {accounts.length > 0 ? t("Bruk en annen Shopify-butikk") : t("Fortsett med Shopify")}
           </button>
         ) : (
           <form
@@ -224,12 +228,12 @@ export default function LoggInnBedrift() {
             }}
             style={{ display: "flex", flexDirection: "column", gap: 10 }}
           >
-            <label style={{ fontSize: 13, opacity: 0.7 }}>Butikkens Shopify-adresse</label>
+            <label style={{ fontSize: 13, opacity: 0.7 }}>{t("Butikkens Shopify-adresse")}</label>
             <input
               autoFocus
               value={shopInput}
               onChange={(e) => setShopInput(e.target.value)}
-              placeholder="dinbutikk.myshopify.com"
+              placeholder={t("dinbutikk.myshopify.com")}
               style={input}
             />
             <button
@@ -238,7 +242,7 @@ export default function LoggInnBedrift() {
               style={{ ...card, justifyContent: "center", backgroundColor: SHOPIFY_GREEN, border: "none", color: "white", fontWeight: 600, fontSize: 15, cursor: "pointer", opacity: shopInput.trim() ? 1 : 0.6 }}
             >
               <ShopifyIcon />
-              Fortsett med Shopify
+              {t("Fortsett med Shopify")}
             </button>
           </form>
         )}
@@ -253,7 +257,7 @@ export default function LoggInnBedrift() {
             style={{ ...card, justifyContent: "center", flexDirection: "column", gap: 2, padding: "12px 8px", cursor: "pointer", borderColor: showWooForm ? "#7F54B3" : "var(--border)" }}
           >
             <span style={{ fontWeight: 600, fontSize: 14 }}>WooCommerce</span>
-            <span style={{ fontSize: 11, opacity: 0.6 }}>Koble til med nøkkel</span>
+            <span style={{ fontSize: 11, opacity: 0.6 }}>{t("Koble til med nøkkel")}</span>
           </button>
           <button
             onClick={() => {
@@ -263,7 +267,7 @@ export default function LoggInnBedrift() {
             style={{ ...card, justifyContent: "center", flexDirection: "column", gap: 2, padding: "12px 8px", cursor: "pointer", borderColor: showWixForm ? "var(--foreground)" : "var(--border)" }}
           >
             <span style={{ fontWeight: 600, fontSize: 14 }}>Wix</span>
-            <span style={{ fontSize: 11, opacity: 0.6 }}>Koble til med nøkkel</span>
+            <span style={{ fontSize: 11, opacity: 0.6 }}>{t("Koble til med nøkkel")}</span>
           </button>
         </div>
         {showWooForm && (
@@ -284,7 +288,7 @@ export default function LoggInnBedrift() {
         {feedPlatform && (
           <div style={{ marginTop: 14 }}>
             <p style={{ margin: "0 0 8px", fontWeight: 600, fontSize: 15 }}>
-              {feedPlatform.name === "produktfeed" ? "Logg inn med nettadresse" : `Koble til fra ${feedPlatform.name}`}
+              {feedPlatform.name === "produktfeed" ? t("Logg inn med nettadresse") : t("Koble til fra {plattform}", { plattform: t(feedPlatform.name) })}
             </p>
             <FeedConnectForm key={feedPlatform.name} platform={feedPlatform.name === "produktfeed" ? undefined : feedPlatform} />
           </div>
@@ -293,7 +297,7 @@ export default function LoggInnBedrift() {
         {/* Reserve: hemmelighet */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "24px 0 16px", opacity: 0.5, fontSize: 13 }}>
           <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
-          eller
+          {t("eller")}
           <span style={{ flex: 1, height: 1, backgroundColor: "var(--border)" }} />
         </div>
 
@@ -302,32 +306,32 @@ export default function LoggInnBedrift() {
             onClick={() => setShowSecretForm(true)}
             style={{ width: "100%", background: "none", border: "none", color: "var(--primary)", fontSize: 14, cursor: "pointer" }}
           >
-            Logg inn med hemmelighet
+            {t("Logg inn med hemmelighet")}
           </button>
         ) : (
           <form onSubmit={handleSecretLogin} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="dinbutikk.myshopify.com" autoComplete="username" style={input} />
-            <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Hemmelighet" autoComplete="current-password" style={input} />
+            <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={t("dinbutikk.myshopify.com")} autoComplete="username" style={input} />
+            <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={t("Hemmelighet")} autoComplete="current-password" style={input} />
             <button
               type="submit"
               disabled={!domain || !secret || loading}
               style={{ padding: "13px 20px", borderRadius: 12, backgroundColor: "var(--primary)", color: "white", border: "none", fontWeight: 600, fontSize: 15, cursor: "pointer", opacity: !domain || !secret || loading ? 0.6 : 1 }}
             >
-              {loading ? "Logger inn..." : "Logg inn"}
+              {loading ? t("Logger inn...") : t("Logg inn")}
             </button>
             <p style={{ margin: 0, fontSize: 12, opacity: 0.6 }}>
-              Hemmeligheten er den samme som du limte inn da du koblet til butikken.
+              {t("Hemmeligheten er den samme som du limte inn da du koblet til butikken.")}
             </p>
           </form>
         )}
 
-        {error && <p style={{ color: "#e05252", fontSize: 14, marginTop: 14, textAlign: "center" }}>{error}</p>}
+        {error && <p style={{ color: "#e05252", fontSize: 14, marginTop: 14, textAlign: "center" }}>{t(error)}</p>}
 
         <p style={{ textAlign: "center", fontSize: 14, marginTop: 28, opacity: 0.8 }}>
-          Ny her? <Link href="/registrer" style={{ color: "var(--primary)", fontWeight: 600 }}>Koble til butikken din</Link>
+          {t("Ny her?")} <Link href="/registrer" style={{ color: "var(--primary)", fontWeight: 600 }}>{t("Koble til butikken din")}</Link>
         </p>
         <p style={{ textAlign: "center", fontSize: 12, opacity: 0.5, marginTop: 8 }}>
-          <Link href="/vilkar">Vilkår</Link> · <Link href="/personvern">Personvern</Link>
+          <Link href="/vilkar">{t("Vilkår")}</Link> · <Link href="/personvern">{t("Personvern")}</Link>
         </p>
       </div>
     </main>
