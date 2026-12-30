@@ -17,6 +17,7 @@ import { DropsRow } from "./components/DropCard";
 import ForYouConsent, { useForYouChoice } from "./components/ForYouConsent";
 import FrontSwipe from "./components/FrontSwipe";
 import ProductCard from "./components/ProductCard";
+import StyleCards from "./components/StyleCards";
 import InstallPrompt from "./components/InstallPrompt";
 import SearchSuggestions from "./components/SearchSuggestions";
 import { CameraIcon, CloseIcon } from "./components/Icons";
@@ -391,29 +392,34 @@ export default function Home() {
           ))}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: -16 }}>
-          <span style={{ fontSize: 12, opacity: 0.55, textTransform: "uppercase", letterSpacing: 1 }}>{t("Stiler")}</span>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-            {STYLES.map((s) => (
-              <button
-                key={s.slug}
-                type="button"
-                onClick={() => searchStyle(s.label)}
-                style={{
-                  padding: "6px 14px",
-                  borderRadius: 999,
-                  border: "1px solid var(--primary)",
-                  backgroundColor: "transparent",
-                  color: "var(--primary)",
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                {t(s.label)}
-              </button>
-            ))}
+        {/* Store stilkort på forsiden, små knapper over søkeresultatene. */}
+        {searched ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, marginTop: -16 }}>
+            <span style={{ fontSize: 12, opacity: 0.55, textTransform: "uppercase", letterSpacing: 1 }}>{t("Stiler")}</span>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+              {STYLES.map((s) => (
+                <button
+                  key={s.slug}
+                  type="button"
+                  onClick={() => searchStyle(s.label)}
+                  style={{
+                    padding: "6px 14px",
+                    borderRadius: 999,
+                    border: "1px solid var(--primary)",
+                    backgroundColor: "transparent",
+                    color: "var(--primary)",
+                    fontSize: 13,
+                    cursor: "pointer",
+                  }}
+                >
+                  {t(s.label)}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <StyleCards catalog={catalog || []} day={dayNumber()} onPick={searchStyle} />
+        )}
 
         {searchImage && (
           <div style={{ display: "flex", alignItems: "center", gap: 12, alignSelf: "flex-start", textAlign: "left" }}>
