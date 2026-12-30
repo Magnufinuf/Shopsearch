@@ -7,7 +7,7 @@ import { CurrencyInfo, fetchCurrencyInfo } from "@/lib/currency";
 import { recommend } from "@/lib/for-you";
 import { dailyPicks, dayNumber } from "@/lib/front-page";
 import { useT } from "@/lib/i18n";
-import Chest from "../components/Chest";
+import Chest, { loadChest } from "../components/Chest";
 import ForYouConsent, { useForYouChoice } from "../components/ForYouConsent";
 import ProductCard from "../components/ProductCard";
 
@@ -45,6 +45,7 @@ export default function ForDegPage() {
   const flyOut = useRef(false);
 
   useEffect(() => {
+    loadChest();
     fetch("/api/products")
       .then((res) => res.json())
       .then(async (data) => {
@@ -104,8 +105,9 @@ export default function ForDegPage() {
     for (const p of fillChest(products).chest) new Image().src = p.image;
   }, [products, phase]);
 
-  const openChest = () => {
+  const openChest = async () => {
     if (phase !== "closed" || !products?.length) return;
+    await loadChest();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       openedBefore = true;
       setLid(1);

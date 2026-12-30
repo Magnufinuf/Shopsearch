@@ -272,6 +272,12 @@ h1, h2, h3 {
   cursor: pointer;
   transform-origin: 50% 85%;
 }
+.sc-chest-picture {
+  display: block;
+  width: min(330px, 84vw);
+  aspect-ratio: 1;
+  background-size: 100% 100%;
+}
 .sc-chest:disabled {
   cursor: default;
 }
