@@ -8,21 +8,28 @@ const LAST_FRAME = 15;
 const OPEN_FRAME = 14; // den siste ruta er litt lenger enn åpen, til fjæringen
 
 let loading: Promise<void> | null = null;
+let failed = false;
 
-// Henter bildet av åpningen, så lokket går jevnt opp. Feiler det, åpnes kista likevel.
+// Henter bildet av åpningen, så lokket går jevnt opp. Feiler det, blir kista stående lukket, men klærne kommer likevel.
 export function loadChest(): Promise<void> {
   if (!loading) {
     const image = new Image();
     image.src = FRAMES;
-    loading = image.decode().catch(() => {
-      loading = null;
-    });
+    loading = image.decode().then(
+      () => {
+        failed = false;
+      },
+      () => {
+        failed = true;
+        loading = null;
+      }
+    );
   }
   return loading;
 }
 
 export default function Chest({ open }: { open: number }) {
-  const frame = Math.min(LAST_FRAME, Math.max(0, Math.round(open * OPEN_FRAME)));
+  const frame = failed ? 0 : Math.min(LAST_FRAME, Math.max(0, Math.round(open * OPEN_FRAME)));
   const column = frame % COLUMNS;
   const row = Math.floor(frame / COLUMNS);
   return (
